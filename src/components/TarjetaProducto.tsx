@@ -1,18 +1,29 @@
-
-import type { Producto } from '../packages/utils/index.ts';
+import type { Producto } from '../types';
 
 /**
- * Tarjeta que muestra el nombre, la descripción, el precio y el stock de un producto.
+ * Tarjeta de un producto: imagen, título, precio, stock, oferta y botón Agregar.
  *
- * @param props.producto - Producto ya validado (créalo con `crearProducto`).
+ * - Si no hay stock muestra «Agotado» y deshabilita el botón.
+ * - Si el descuento es mayor a 10 % muestra la etiqueta de oferta.
+ *
+ * @param props.producto - Producto validado por Zod.
  */
 export function TarjetaProducto({ producto }: { producto: Producto }) {
   return (
-    <div className="tarjeta-producto">
-      <h2>{producto.nombre}</h2>
-      <p>{producto.descripcion}</p>
-      <p>Precio: ${producto.precio}</p>
-      <p>Stock: {producto.stock}</p>
-    </div>
+    <article className="tarjeta">
+      <img src={producto.thumbnail} alt={producto.title} width={160} height={160} loading="lazy" />
+      <h3>{producto.title}</h3>
+      <p className="precio">${producto.price}</p>
+      {producto.stock === 0 ? <p>Agotado</p> : <p>Disponibles: {producto.stock}</p>}
+      {producto.discountPercentage > 10 && (
+        <span className="oferta">Oferta -{Math.round(producto.discountPercentage)}%</span>
+      )}
+      <button
+        disabled={producto.stock === 0}
+        onClick={() => alert(`Agregaste ${producto.title}`)}
+      >
+        Agregar
+      </button>
+    </article>
   );
 }
