@@ -1,75 +1,79 @@
-# React + TypeScript + Vite
+# Mi tienda
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda de ejemplo del curso **Desarrollo Frontend Moderno con React y Next.js**. Muestra productos reales de la API pública [dummyjson](https://dummyjson.com/products), con buscador, filtro por categoría y validación de datos con Zod.
 
-Currently, two official plugins are available:
+Este es el estado del proyecto al terminar la **clase 2 (Fundamentos de React)**: componentes, props tipadas, eventos, renderizado condicional, listas con `key`, inputs controlados y `use()` con `Suspense` de React 19.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Requisitos
 
-## React Compiler
+- Node.js 20.19 o superior
+- npm
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Cómo ejecutarlo
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev       # abre http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Otros comandos:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | Qué hace |
+|---|---|
+| `npm run build` | Revisa los tipos con TypeScript y compila a `dist/` |
+| `npm run preview` | Sirve la versión compilada |
+| `npm run lint` | Revisa el código con ESLint |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Qué hace la app
 
+- Carga 12 productos de `https://dummyjson.com/products?limit=12` y muestra «Cargando productos…» mientras llegan.
+- Valida la respuesta con Zod: si la API cambia el formato, el error lo dice en lugar de romper la pantalla en silencio.
+- Buscador por título (sin importar mayúsculas) y select de categoría; los dos filtros se combinan.
+- Cada tarjeta muestra imagen, título, precio, stock («Agotado» si no hay), etiqueta de oferta si el descuento supera el 10 % y el botón Agregar (deshabilitado sin stock).
+- Si ningún producto coincide, muestra «No hay productos».
+
+## Estructura
+
+```text
+src/
+├─ main.tsx                    # monta <App /> en el div #root de index.html
+├─ App.tsx                     # estado de los filtros (búsqueda y categoría) y Suspense
+├─ index.css                   # estilos: .filtros, .grilla, .tarjeta, .oferta
+├─ types.tsx                   # reexporta el tipo Producto
+├─ api/
+│  └─ productos.ts             # promesaProductos: fetch + validación con Zod, creada una sola vez
+├─ components/
+│  ├─ Encabezado.tsx           # título de la tienda por props
+│  ├─ FiltroCategoria.tsx      # select controlado; las opciones salen de la API
+│  ├─ ListaProductos.tsx       # lee la promesa con use(), filtra y pinta la grilla
+│  └─ TarjetaProducto.tsx      # tarjeta de un producto
+└─ packages/
+   └─ utils/
+      ├─ esquemas.ts           # ProductoSchema, RespuestaProductosSchema y tipos con z.infer
+      └─ index.ts              # filtrarProductos, categoriasDe y TODAS
 ```
+
+## Cómo fluyen los datos
+
+1. `api/productos.ts` hace la petición **al cargar el módulo**, no dentro de un componente. Si se creara en un componente, cada render haría una petición nueva y volvería a aparecer «Cargando…».
+2. `ListaProductos` y `FiltroCategoria` leen esa misma promesa con `use()`. Mientras no termina, el `<Suspense>` de `App` muestra el mensaje de carga.
+3. `App` guarda `busqueda` y `categoria` con `useState` y los pasa por props.
+4. `ListaProductos` calcula la lista filtrada en cada render con `filtrarProductos`; la lista filtrada no se guarda en el estado.
+
+## El paquete `packages/utils`
+
+Los tipos no se escriben a mano: salen de los esquemas Zod con `z.infer`. Así lo que se valida en tiempo de ejecución y lo que revisa TypeScript siempre coinciden.
+
+```ts
+import { filtrarProductos, categoriasDe, TODAS, type Producto } from "./packages/utils/index.ts";
+
+filtrarProductos(productos, "red", TODAS);      // por título
+filtrarProductos(productos, "", "fragrances");  // por categoría
+categoriasDe(productos);                        // ["beauty", "fragrances", "furniture"]
+```
+
+Para agregar un campo de la API (por ejemplo `rating`), agrégalo a `ProductoSchema` en `esquemas.ts`: el tipo `Producto` se actualiza solo.
+
+## Próxima clase
+
+Clase 3 · Hooks y contexto: `useEffect`, `useContext`, `useReducer` para un carrito de verdad, `useMemo`, `useCallback`, `useRef` y hooks propios.
