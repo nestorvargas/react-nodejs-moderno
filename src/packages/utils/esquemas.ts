@@ -2,36 +2,39 @@
  * Esquemas Zod de la tienda.
  *
  * Cada esquema cumple dos funciones:
- * 1. En tiempo de ejecución, valida los datos (por ejemplo, los que llegan de un formulario o una API).
+ * 1. En tiempo de ejecución, valida los datos que llegan de la API (dummyjson).
  * 2. En tiempo de compilación, genera los tipos de TypeScript con `z.infer`,
  *    así el tipo y la validación nunca se desincronizan.
  */
 import { z } from "zod";
 
 /**
- * Esquema de un producto del catálogo.
+ * Esquema de un producto de https://dummyjson.com/products.
  *
+ * Solo se declaran los campos que usa la tienda; Zod descarta el resto.
  * - `id`: entero positivo.
- * - `nombre` y `categoria`: texto sin espacios sobrantes (`trim`) y no vacío.
- * - `precio`: número mayor o igual a 0.
- * - `descripcion`: texto, puede estar vacío.
- * - `stock` y `cantidad`: enteros mayores o iguales a 0.
+ * - `title` y `category`: texto no vacío.
+ * - `price` y `discountPercentage`: números mayores o iguales a 0.
+ * - `stock`: entero mayor o igual a 0.
+ * - `thumbnail`: URL de la imagen pequeña del producto.
  */
 export const ProductoSchema = z.object({
   id: z.number().int().positive(),
-  nombre: z.string().trim().min(1),
-  precio: z.number().nonnegative(),
-  descripcion: z.string().trim(),
-  categoria: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  price: z.number().nonnegative(),
   stock: z.number().int().nonnegative(),
-  cantidad: z.number().int().nonnegative(),
+  discountPercentage: z.number().nonnegative(),
+  category: z.string().trim().min(1),
+  thumbnail: z.url(),
+});
+
+/** Respuesta de `GET /products`: la lista de productos (el resto de campos se ignora). */
+export const RespuestaProductosSchema = z.object({
+  products: z.array(ProductoSchema),
 });
 
 /** Producto ya validado; el tipo se deriva del esquema con `z.infer`. */
 export type Producto = z.infer<typeof ProductoSchema>;
 
-/** Datos para crear un producto: todo menos `cantidad`, que empieza en 0. */
-export type NuevoProducto = Omit<Producto, "cantidad">;
-
-/** Cambios parciales de un producto existente; el `id` no se puede modificar. */
-export type CambiosProducto = Partial<Omit<Producto, "id">>;
+/** Respuesta ya validada de la API de productos. */
+export type RespuestaProductos = z.infer<typeof RespuestaProductosSchema>;

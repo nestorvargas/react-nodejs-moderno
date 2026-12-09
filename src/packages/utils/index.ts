@@ -1,27 +1,46 @@
 /**
  * Punto de entrada del paquete `utils`.
  *
- * Reexporta los esquemas y tipos, y ofrece funciones para trabajar con productos.
- * Importa desde aquí: `import { crearProducto, type Producto } from "./packages/utils/index.ts"`.
+ * Reexporta los esquemas y tipos, y ofrece funciones puras para trabajar con productos.
+ * Importa desde aquí: `import { filtrarProductos, type Producto } from "./packages/utils/index.ts"`.
  */
-import { type NuevoProducto, type Producto, ProductoSchema } from "./esquemas.ts";
+import type { Producto } from "./esquemas.ts";
 
 export * from "./esquemas.ts";
 
+/** Valor del filtro de categoría que significa «todas las categorías». */
+export const TODAS = "todas";
+
 /**
- * Crea un producto válido con `cantidad` en 0.
+ * Filtra productos por texto (en el título, sin importar mayúsculas) y por categoría.
  *
- * Valida los datos con `ProductoSchema.parse`, que además limpia los espacios
- * de `nombre`, `descripcion` y `categoria`.
- *
- * @param datos - Datos del producto, sin `cantidad`.
- * @returns El producto validado.
- * @throws {z.ZodError} Si algún dato no cumple el esquema (nombre vacío, precio negativo, etc.).
+ * @param productos - Lista completa de productos.
+ * @param busqueda - Texto a buscar; vacío no filtra.
+ * @param categoria - Categoría exacta, o `TODAS` para no filtrar por categoría.
+ * @returns Los productos que cumplen ambos filtros, en el mismo orden.
  *
  * @example
- * const p = crearProducto({ id: 1, nombre: "  Café ", precio: 12, descripcion: "", categoria: "Bebidas", stock: 5 });
- * // p.nombre === "Café", p.cantidad === 0
+ * filtrarProductos(productos, "per", TODAS); // solo los que tienen «per» en el título
  */
-export function crearProducto(datos: NuevoProducto): Producto {
-  return ProductoSchema.parse({ ...datos, cantidad: 0 });
+export function filtrarProductos(
+  productos: Producto[],
+  busqueda: string,
+  categoria: string,
+): Producto[] {
+  const texto = busqueda.trim().toLowerCase();
+  return productos.filter(
+    (p) =>
+      p.title.toLowerCase().includes(texto) &&
+      (categoria === TODAS || p.category === categoria),
+  );
+}
+
+/**
+ * Devuelve las categorías sin repetir, en el orden en que aparecen.
+ *
+ * @param productos - Lista de productos.
+ * @returns Lista de categorías únicas, por ejemplo `["beauty", "fragrances"]`.
+ */
+export function categoriasDe(productos: Producto[]): string[] {
+  return [...new Set(productos.map((p) => p.category))];
 }

@@ -1,8 +1,7 @@
-
 /**
- * Compatibilidad con el código anterior: el tipo `producto` ahora sale del esquema Zod.
- * En código nuevo, importa `Producto` desde `./packages/utils/index.ts`.
+ * Tipos de la tienda.
  *
- * @deprecated Usa `Producto` de `./packages/utils/index.ts`.
+ * El tipo `Producto` sale del esquema Zod de `packages/utils`, así lo que valida
+ * la API y lo que revisa TypeScript es siempre lo mismo.
  */
-export type { Producto as producto } from './packages/utils/index.ts';
+export type { Producto } from './packages/utils/index.ts';
