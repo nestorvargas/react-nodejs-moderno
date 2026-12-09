@@ -1,7 +1,12 @@
 
-import type { producto } from '../types';
+import type { Producto } from '../packages/utils/index.ts';
 
-export function TarjetaProducto({ producto }: { producto: producto }) {
+/**
+ * Tarjeta que muestra el nombre, la descripción, el precio y el stock de un producto.
+ *
+ * @param props.producto - Producto ya validado (créalo con `crearProducto`).
+ */
+export function TarjetaProducto({ producto }: { producto: Producto }) {
   return (
     <div className="tarjeta-producto">
       <h2>{producto.nombre}</h2>
