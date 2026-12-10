@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Add file pnpm -lock.yaml to .gitignore
+pnpm-lock.yaml
