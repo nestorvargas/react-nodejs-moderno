@@ -7,22 +7,22 @@ Este es el estado del proyecto al terminar la **clase 2 (Fundamentos de React)**
 ## Requisitos
 
 - Node.js 20.19 o superior
-- npm
+- pnpm (`npm install -g pnpm`)
 
 ## Cómo ejecutarlo
 
 ```bash
-npm install
-npm run dev       # abre http://localhost:5173
+pnpm install
+pnpm dev          # abre http://localhost:5173
 ```
 
 Otros comandos:
 
 | Comando | Qué hace |
 |---|---|
-| `npm run build` | Revisa los tipos con TypeScript y compila a `dist/` |
-| `npm run preview` | Sirve la versión compilada |
-| `npm run lint` | Revisa el código con ESLint |
+| `pnpm build` | Revisa los tipos con TypeScript y compila a `dist/` |
+| `pnpm preview` | Sirve la versión compilada |
+| `pnpm lint` | Revisa el código con ESLint |
 
 ## Qué hace la app
 
