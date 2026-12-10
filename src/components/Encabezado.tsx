@@ -1,13 +1,21 @@
+
+import { useTema } from '../context/useTema.ts';
+
 type EncabezadoProps = {
-  /** Nombre de la tienda que se muestra como título. */
-  nombre: string;
+  titulo: string;
 };
 
-/** Encabezado de la página con el nombre de la tienda. */
-export function Encabezado({ nombre }: EncabezadoProps) {
+// encabezado con el nombre de la tienda y un boton para cambiar el tema
+export function Encabezado({ titulo }: EncabezadoProps) {
+
+  const { tema, cambiarTema } = useTema();
+
   return (
-    <header>
-      <h1>{nombre}</h1>
+    <header className={`encabezado ${tema}`}>
+      <h1>{titulo}</h1>
+      <button onClick={() => cambiarTema(tema === 'blanco' ? 'oscuro' : 'blanco')}>
+        Cambiar tema
+      </button>
     </header>
   );
 }

@@ -1,8 +1,20 @@
-import { Suspense, useState } from 'react';
-import { Encabezado } from './components/Encabezado';
-import { FiltroCategoria } from './components/FiltroCategoria';
-import { ListaProductos } from './components/ListaProductos';
-import { TODAS } from './packages/utils/index.ts';
+import { Encabezado } from "./components/Encabezado";
+
+//import componente perfil de usuario
+//import { Perfil } from './components/Perfil.tsx';
+
+//import componente reloj usseEffect
+//import { Reloj } from './components/Reloj.tsx';
+
+//import componente productos
+//import { Productos } from './components/Productos.tsx';
+
+//import componente carrito simple
+
+import { CarritoSimple } from "./components/CarritoSimple.tsx";
+
+// para usar el tema
+import { useTema } from "./context/useTema.ts";
 
 /**
  * Componente principal de la tienda.
@@ -12,24 +24,20 @@ import { TODAS } from './packages/utils/index.ts';
  * dentro de `<Suspense>`.
  */
 export default function App() {
-  const [busqueda, setBusqueda] = useState('');
-  const [categoria, setCategoria] = useState(TODAS);
+  //const [busqueda, setBusqueda] = useState('');
+  //const [categoria, setCategoria] = useState(TODAS);
+
+  // renderizar perfil de usuario
+
+  // para pintar el fondo de la app segun el tema
+  const { tema } = useTema();
 
   return (
-    <main>
-      <Encabezado nombre="Mi tienda" />
-      <Suspense fallback={<p>Cargando productos…</p>}>
-        <div className="filtros">
-          <input
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar producto"
-            aria-label="Buscar producto"
-          />
-          <FiltroCategoria valor={categoria} onCambiar={setCategoria} />
-        </div>
-        <ListaProductos busqueda={busqueda} categoria={categoria} />
-      </Suspense>
-    </main>
+    <div className={`app ${tema}`}>
+      <main>
+        <Encabezado titulo="Mi tienda" />
+        <CarritoSimple />
+      </main>
+    </div>
   );
 }
