@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      // /** = cualquier ruta de ese dominio (sin él, solo "/")
+      new URL('https://cdn.dummyjson.com/**'),
+    ],
+  },
 };
 
 export default nextConfig;
