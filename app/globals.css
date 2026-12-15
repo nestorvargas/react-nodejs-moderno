@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+.menu{
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.menu a{
+  color: #000;
+  text-decoration: none;
+}
+
+.menu a.active{
+  font-weight: bold;
+}
+
+.tarjeta a{
+  color:inherit;
+}
+
+.detalle {
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 400px;
+}
