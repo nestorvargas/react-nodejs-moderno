@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (leía los datos con use()).
+// Clase 4: pasa a Server Component async con lib/productos.ts.
 /**
  * Lista de productos del catálogo.
  *

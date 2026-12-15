@@ -1,4 +1,5 @@
 "use server";
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 
 /**
  * Server Actions de la tienda.

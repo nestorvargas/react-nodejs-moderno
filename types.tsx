@@ -1,3 +1,5 @@
+// Clase 2 · JavaScript moderno y TypeScript.
+// Clase 4: se copió igual de mi-tienda/src.
 /**
  * Tipos de la tienda.
  *

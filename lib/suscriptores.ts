@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 /**
  * Suscriptores del boletín, guardados en la memoria del servidor.
  *

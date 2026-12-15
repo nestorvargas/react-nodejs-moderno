@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useMemo y el carrito).
+// Clase 4: se le agregó 'use client' para usarlo en Next.js.
 
 /**
  * Resumen del carrito: lista, total, Quitar y Vaciar.

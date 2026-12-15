@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (estaba en src/api/deseos.ts).
+// Clase 4: se movió a lib/ con el resto del acceso a datos.
 /**
  * Guardado de deseos simulado (de la clase 3). Lo usa
  * ListaDeseos; corre donde lo llamen (hoy, en el navegador).

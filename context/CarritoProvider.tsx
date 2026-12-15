@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useReducer y Context).
+// Clase 4: se le agregó 'use client' para usarlo en Next.js.
 
 /**
  * Proveedor del carrito: guarda el carrito y lo reparte.

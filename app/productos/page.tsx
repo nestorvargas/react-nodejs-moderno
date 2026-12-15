@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 /**
  * Página /productos: el catálogo.
  *

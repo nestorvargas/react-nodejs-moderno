@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (contexto y hook useCarrito).
+// Clase 4: el mensaje de error ahora apunta a app/layout.tsx.
 /**
  * Contexto del carrito y el hook useCarrito.
  *

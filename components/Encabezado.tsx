@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useContext y useEffect).
+// Clase 4: se le agregó 'use client' para usarlo en Next.js. Aún no se usa.
 
 /**
  * Encabezado con el nombre, el número de productos del carrito y

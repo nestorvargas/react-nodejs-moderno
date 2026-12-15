@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 // Pendiente: detalle de un producto (leer params.id)
 /**
  * Página /productos/[id] (por ahora provisional).

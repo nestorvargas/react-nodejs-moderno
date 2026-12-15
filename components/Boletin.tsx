@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useActionState con una acción local).
+// Clase 4: 'use client' y usa la Server Action de app/acciones.ts.
 
 /**
  * Formulario del boletín.

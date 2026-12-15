@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 // Se muestra mientras la página de productos carga
 /**
  * Pantalla de carga de /productos.

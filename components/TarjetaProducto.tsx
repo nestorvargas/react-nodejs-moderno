@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (tarjeta con memo y onAgregar).
+// Clase 4: pasa a Server Component; el botón es BotonAgregar.
 /**
  * Tarjeta de un producto del catálogo.
  *

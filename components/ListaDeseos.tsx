@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useOptimistic).
+// Clase 4: se le agregó 'use client' para usarlo en Next.js. Aún no se usa.
 
 /**
  * Lista de deseos con actualización optimista (de la clase 3).

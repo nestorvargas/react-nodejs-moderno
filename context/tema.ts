@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (contexto y hook useTema).
+// Clase 4: se copió sin cambios. Aún no se usa.
 /**
  * Contexto del tema claro u oscuro y el hook useTema (de la
  * clase 3). No es un componente: no lleva 'use client'.

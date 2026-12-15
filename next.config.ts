@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 /**
  * Configuración de Next.js. Se lee al arrancar pnpm dev o
  * pnpm build: si la cambias, reinicia el servidor.

@@ -1,3 +1,5 @@
+// Clase 3 · React a profundidad (reducer del carrito).
+// Clase 4: se copió sin cambios.
 /**
  * Reducer del carrito: las reglas para cambiarlo.
  *

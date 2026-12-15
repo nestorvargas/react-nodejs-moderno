@@ -1,4 +1,6 @@
 'use client';
+// Clase 3 · React a profundidad (useFormStatus).
+// Clase 4: se le agregó 'use client' para usarlo en Next.js.
 
 /**
  * Botón de envío que sabe si su formulario se está enviando.

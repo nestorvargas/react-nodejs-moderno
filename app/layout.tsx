@@ -1,3 +1,4 @@
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 
 /**
  * Layout raíz de la tienda: envuelve TODAS las páginas.

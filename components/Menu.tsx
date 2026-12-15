@@ -1,4 +1,5 @@
 'use client';
+// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

@@ -1,3 +1,5 @@
+// Clase 2 · JavaScript moderno y TypeScript (esquemas con Zod).
+// Clase 4: se copió igual de mi-tienda/src.
 /**
  * Esquemas Zod de la tienda.
  *

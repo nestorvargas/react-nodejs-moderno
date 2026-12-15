@@ -1,3 +1,5 @@
+// Clase 2 · JavaScript moderno y TypeScript (funciones puras).
+// Clase 4: se copió igual de mi-tienda/src.
 /**
  * Punto de entrada del paquete `utils`.
  *
