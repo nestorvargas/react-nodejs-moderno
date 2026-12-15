@@ -1,22 +1,19 @@
+import { useState, type ReactNode } from 'react';
+import { TemaContext, type Tema } from './tema';
 
-// proveedor de tema: Guarda el tema y lo reparte en la app
-
-import { useState } from 'react';
-import type { ReactNode } from 'react';
-import { TemaContext, type Tema } from './temaContexto.ts';
-
-export const TemaProvider = ({ children }: { children: ReactNode }) => {
-  const [tema, setTema] = useState<Tema>('blanco');
-
-  // aleterna si es claro pas a oscuro y viceversa
-
-  const cambiarTema = (nuevoTema: Tema) => {
-    setTema(nuevoTema);
-  }
-
+// Guarda el tema con useState y lo reparte
+// a todo lo que tenga adentro (children)
+export function TemaProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [tema, setTema] = useState<Tema>('claro');
+  const cambiarTema = () =>
+    setTema((t) => (t === 'claro' ? 'oscuro' : 'claro'));
   return (
-    <TemaContext.Provider value={{ tema, cambiarTema }}>
+    <TemaContext value={{ tema, cambiarTema }}>
       {children}
-    </TemaContext.Provider>
+    </TemaContext>
   );
 }

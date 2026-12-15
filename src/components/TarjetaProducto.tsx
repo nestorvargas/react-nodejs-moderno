@@ -1,29 +1,43 @@
+import { memo } from 'react';
 import type { Producto } from '../types';
 
-/**
- * Tarjeta de un producto: imagen, título, precio, stock, oferta y botón Agregar.
- *
- * - Si no hay stock muestra «Agotado» y deshabilita el botón.
- * - Si el descuento es mayor a 10 % muestra la etiqueta de oferta.
- *
- * @param props.producto - Producto validado por Zod.
- */
-export function TarjetaProducto({ producto }: { producto: Producto }) {
+type Props = {
+  producto: Producto;
+  onAgregar: (producto: Producto) => void;
+};
+
+// memo: no se vuelve a pintar si sus props no cambiaron
+export const TarjetaProducto = memo(function TarjetaProducto({
+  producto,
+  onAgregar,
+}: Props) {
+  const agotado = producto.stock === 0;
   return (
     <article className="tarjeta">
-      <img src={producto.thumbnail} alt={producto.title} width={160} height={160} loading="lazy" />
+      <img
+        src={producto.thumbnail}
+        alt={producto.title}
+        width={160}
+        height={160}
+        loading="lazy"
+      />
       <h3>{producto.title}</h3>
       <p className="precio">${producto.price}</p>
-      {producto.stock === 0 ? <p>Agotado</p> : <p>Disponibles: {producto.stock}</p>}
+      <p>
+        {agotado ? 'Agotado' : `Disponibles: ${producto.stock}`}
+      </p>
       {producto.discountPercentage > 10 && (
-        <span className="oferta">Oferta -{Math.round(producto.discountPercentage)}%</span>
+        <span className="oferta">
+          Oferta -{Math.round(producto.discountPercentage)}%
+        </span>
       )}
       <button
-        disabled={producto.stock === 0}
-        onClick={() => alert(`Agregaste ${producto.title}`)}
+        type="button"
+        disabled={agotado}
+        onClick={() => onAgregar(producto)}
       >
         Agregar
       </button>
     </article>
   );
-}
+});

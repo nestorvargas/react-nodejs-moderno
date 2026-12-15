@@ -1,20 +1,24 @@
+import { useEffect } from 'react';
+import { useCarrito } from '../context/carrito';
+import { useTema } from '../context/tema';
 
-import { useTema } from '../context/useTema.ts';
+type Props = { nombre: string };
 
-type EncabezadoProps = {
-  titulo: string;
-};
+export function Encabezado({ nombre }: Props) {
+  const { items } = useCarrito(); // el carrito, sin props
+  const { tema, cambiarTema } = useTema(); // el tema, sin props
 
-// encabezado con el nombre de la tienda y un boton para cambiar el tema
-export function Encabezado({ titulo }: EncabezadoProps) {
-
-  const { tema, cambiarTema } = useTema();
+  // efecto: sincroniza el título de la pestaña con el carrito
+  useEffect(() => {
+    document.title = `${nombre} (${items.length})`;
+  }, [nombre, items.length]);
 
   return (
-    <header className={`encabezado ${tema}`}>
-      <h1>{titulo}</h1>
-      <button onClick={() => cambiarTema(tema === 'blanco' ? 'oscuro' : 'blanco')}>
-        Cambiar tema
+    <header className="encabezado">
+      <h1>{nombre}</h1>
+      <span>🛒 {items.length}</span>
+      <button type="button" onClick={cambiarTema}>
+        {tema === 'claro' ? '🌙 Oscuro' : '☀️ Claro'}
       </button>
     </header>
   );

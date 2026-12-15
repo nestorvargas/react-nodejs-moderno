@@ -86,19 +86,36 @@ main {
   cursor: not-allowed;
 }
 
-
-/* Estilos para el carrito simple */
-
+/* Clase 3: tema claro u oscuro (App pone la clase en .pagina) */
 .pagina {
   min-height: 100vh;
 }
 
-.app.blanco {
-  background: #fff;
-  color: #000;
+.claro {
+  background: #ffffff;
+  color: #111111;
+  color-scheme: light;
 }
 
-.app.oscuro {
-  background: #000;
-  color: #fff;
+.oscuro {
+  background: #111111;
+  color: #fafafa;
+  color-scheme: dark;
+}
+
+/* Encabezado en una fila: título, carrito y botón de tema */
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.encabezado h1 {
+  margin-right: auto;
+}
+
+.resumen,
+.boletin,
+.deseos {
+  margin: 16px 0;
 }

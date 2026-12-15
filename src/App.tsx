@@ -1,42 +1,49 @@
-import { Encabezado } from "./components/Encabezado";
+import { useState } from 'react';
+import { Boletin } from './components/Boletin';
+import { Encabezado } from './components/Encabezado';
+import { Filtros } from './components/Filtros';
+import { ListaDeseos } from './components/ListaDeseos';
+import { ListaProductos } from './components/ListaProductos';
+import { ResumenCarrito } from './components/ResumenCarrito';
+import { useTema } from './context/tema';
+import { useProductos } from './hooks/useProductos';
+import {
+  TODAS,
+  categoriasDe,
+  filtrarProductos,
+} from './packages/utils/index.ts';
 
-//import componente perfil de usuario
-//import { Perfil } from './components/Perfil.tsx';
-
-//import componente reloj usseEffect
-//import { Reloj } from './components/Reloj.tsx';
-
-//import componente productos
-//import { Productos } from './components/Productos.tsx';
-
-//import componente carrito simple
-
-import { CarritoSimple } from "./components/CarritoSimple.tsx";
-
-// para usar el tema
-import { useTema } from "./context/useTema.ts";
-
-/**
- * Componente principal de la tienda.
- *
- * Guarda el estado de los filtros (búsqueda y categoría) y se lo pasa por props
- * a la lista. Los productos llegan de la API, por eso la parte que los usa va
- * dentro de `<Suspense>`.
- */
 export default function App() {
-  //const [busqueda, setBusqueda] = useState('');
-  //const [categoria, setCategoria] = useState(TODAS);
-
-  // renderizar perfil de usuario
-
-  // para pintar el fondo de la app segun el tema
+  // hook propio: trae los productos de la API
+  const { productos, cargando, error } = useProductos();
+  const [busqueda, setBusqueda] = useState('');
+  const [categoria, setCategoria] = useState(TODAS);
   const { tema } = useTema();
 
+  // datos derivados: se calculan al pintar, sin otro useState
+  const visibles = filtrarProductos(
+    productos,
+    busqueda,
+    categoria,
+  );
+
   return (
-    <div className={`app ${tema}`}>
+    <div className={`pagina ${tema}`}>
       <main>
-        <Encabezado titulo="Mi tienda" />
-        <CarritoSimple />
+        <Encabezado nombre="Mi tienda" />
+        {cargando && <p>Cargando productos…</p>}
+        {error && <p role="alert">Error: {error}</p>}
+        <Filtros
+          busqueda={busqueda}
+          onBuscar={setBusqueda}
+          categoria={categoria}
+          categorias={categoriasDe(productos)}
+          onCategoria={setCategoria}
+        />
+        <ResumenCarrito />
+        <ListaProductos productos={visibles} />
+        <Boletin />
+        <ListaDeseos />
       </main>
     </div>
   );
