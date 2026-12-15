@@ -27,7 +27,11 @@ export function filtrarProductos(
   busqueda: string,
   categoria: string,
 ): Producto[] {
+  // Paso 1 · Normalizar: sin espacios a los lados y en minúsculas,
+  // para que «Per» y «per» encuentren lo mismo.
   const texto = busqueda.trim().toLowerCase();
+  // Paso 2 · Un producto pasa si cumple los dos filtros.
+  // includes('') siempre es true: buscador vacío = no filtra.
   return productos.filter(
     (p) =>
       p.title.toLowerCase().includes(texto) &&
@@ -42,5 +46,6 @@ export function filtrarProductos(
  * @returns Lista de categorías únicas, por ejemplo `["beauty", "fragrances"]`.
  */
 export function categoriasDe(productos: Producto[]): string[] {
+  // Set guarda cada valor una sola vez; [...] lo vuelve arreglo.
   return [...new Set(productos.map((p) => p.category))];
 }

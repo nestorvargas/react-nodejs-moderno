@@ -1,5 +1,12 @@
 'use client';
 
+/**
+ * Lista de deseos con actualización optimista (de la clase 3).
+ * Todavía no se usa en Next.js.
+ *
+ * Client Component: usa useState y useOptimistic.
+ */
+
 import {
   startTransition,
   useOptimistic,
@@ -7,6 +14,14 @@ import {
 } from 'react';
 import { guardarDeseo } from '@/lib/deseos';
 
+/**
+ * Formulario para anotar productos deseados.
+ *
+ * Por qué useOptimistic: guardar tarda 1 segundo. En vez de que
+ * el usuario espere sin ver nada, el deseo aparece al instante
+ * con «(guardando…)». Cuando el guardado termina, pasa al estado
+ * real y la versión optimista desaparece sola.
+ */
 export function ListaDeseos() {
   const [deseos, setDeseos] = useState<string[]>([]);
   // optimistas = guardados + los que se están guardando
@@ -18,6 +33,12 @@ export function ListaDeseos() {
     ],
   );
 
+  // Paso a paso al enviar el formulario:
+  // 1. Lee y limpia el texto; si está vacío no hace nada.
+  // 2. Lo muestra al instante (optimista).
+  // 3. Espera a que se guarde.
+  // 4. Lo pasa al estado real dentro de startTransition, para que
+  //    React cambie la versión optimista por la real sin saltos.
   async function agregar(datos: FormData) {
     const texto = String(datos.get('deseo') ?? '').trim();
     if (!texto) return;

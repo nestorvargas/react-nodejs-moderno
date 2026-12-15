@@ -20,6 +20,7 @@ import { z } from "zod";
  */
 export const ProductoSchema = z.object({
   id: z.number().int().positive(),
+  // trim().min(1): un texto hecho solo de espacios no cuenta.
   title: z.string().trim().min(1),
   price: z.number().nonnegative(),
   stock: z.number().int().nonnegative(),
