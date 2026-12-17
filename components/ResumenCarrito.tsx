@@ -1,40 +1,42 @@
 'use client';
-import { useMemo } from 'react';
-import { useCarrito } from '@/context/carrito';
+import { useCarrito } from '@/stores/carrito';
 
+// El contenido de /carrito: las líneas, el total y los botones.
 export function ResumenCarrito() {
-  const { items, dispatch } = useCarrito();
-  // useMemo: solo vuelve a sumar cuando cambia el carrito
-  const total = useMemo(
-    () => items.reduce((suma, p) => suma + p.price, 0),
-    [items],
+  // Un selector por cada dato o acción que se usa.
+  // lineas cambia al agregar/quitar; quitar y vaciar nunca cambian.
+  // (Con Context, aquí se usaba dispatch({ tipo: 'quitar', … });
+  // con Zustand se llama la acción directo: quitar(id).)
+  const lineas = useCarrito((s) => s.lineas);
+  const quitar = useCarrito((s) => s.quitar);
+  const vaciar = useCarrito((s) => s.vaciar);
+
+  // Dato derivado: se calcula de las líneas, no se guarda en el
+  // store. React Compiler lo memoriza solo (no hace falta useMemo).
+  const total = lineas.reduce(
+    (suma, l) => suma + l.producto.price * l.cantidad,
+    0,
   );
 
-  if (items.length === 0) return <p>Tu carrito está vacío.</p>;
+  if (lineas.length === 0) return <p>Tu carrito está vacío.</p>;
+
   return (
     <aside className="flex flex-col items-start gap-2">
-      <p>
-        Carrito: {items.length} · Total: ${total.toFixed(2)}
-      </p>
+      <p>Total: ${total.toFixed(2)}</p>
       <ul className="list-disc space-y-1 pl-6">
-        {items.map((p, i) => (
-          <li key={`${p.id}-${i}`}>
-            {p.title}{' '}
+        {lineas.map(({ producto, cantidad }) => (
+          <li key={producto.id}>
+            {producto.title} × {cantidad}{' '}
             <button
               type="button"
-              onClick={() =>
-                dispatch({ tipo: 'quitar', indice: i })
-              }
+              onClick={() => quitar(producto.id)}
             >
               Quitar
             </button>
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => dispatch({ tipo: 'vaciar' })}
-      >
+      <button type="button" onClick={vaciar}>
         Vaciar carrito
       </button>
     </aside>
