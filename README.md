@@ -2,7 +2,7 @@
 
 Tienda de ejemplo del curso **Desarrollo Web Moderno con TypeScript: React, Next.js y Node.js** (Módulo 1). Muestra productos reales de la API pública [dummyjson](https://dummyjson.com/products).
 
-Este es el estado del proyecto al terminar la **clase 4 (Next.js y arquitectura híbrida)**: la misma mi-tienda de las clases 2 y 3, pasada de Vite a Next.js y con estilos de Tailwind CSS.
+Este es el estado del proyecto al terminar la **clase 5 (Estado y consumo de datos)**: Next.js con Tailwind CSS (clase 4), más TanStack Query, Zustand y una lista de deseos en el servidor.
 
 ## Cómo ejecutarlo
 
@@ -19,7 +19,7 @@ pnpm dev          # abre http://localhost:3000
 
 ## Qué hay
 
-- Next.js 16.5 con `app/` en la raíz (sin carpeta `src/`), React 19.3, Zod 4, Tailwind CSS 4 y pnpm.
-- `/` inicio con el boletín (Server Action), `/productos` (Server Component con `"use cache"` y streaming),
-  `/productos/[id]` (detalle con 404), `/carrito`, `GET /api/productos` y `proxy.ts` (`/catalogo` → `/productos`).
-- Tema y carrito con Context (`context/`), en memoria del navegador.
+- Next.js 16.5 con `app/` en la raíz (sin carpeta `src/`), React 19.3, Zod 4, Tailwind CSS 4, TanStack Query 5, Zustand 5 y pnpm.
+- Rutas: `/`, `/productos`, `/productos/[id]`, `/buscar`, `/deseos` y `/carrito`; `/catalogo` redirige.
+- APIs propias: `GET /api/productos`, `GET /api/cambio`, `GET` y `POST /api/deseos`, `DELETE /api/deseos/[id]`.
+- Carrito en Zustand con `persist` (`stores/carrito.ts`); tema con Context (`context/`).
