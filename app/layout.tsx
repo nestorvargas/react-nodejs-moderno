@@ -23,9 +23,19 @@ export default function RootLayout({
             <nav className="mb-3 flex gap-4 underline">
               <Link href="/">Inicio</Link>
               <Link href="/productos">Productos</Link>
+              <Link href="/buscar">Buscar</Link>
               <Link href="/carrito">Carrito</Link>
             </nav>
             {children}
+            <footer className="mt-8 text-sm opacity-75">
+              Tasas de cambio:{' '}
+              <a
+                href="https://www.exchangerate-api.com"
+                className="underline"
+              >
+                ExchangeRate-API
+              </a>
+            </footer>
           </Pagina>
         </Providers>
       </body>
