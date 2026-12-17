@@ -1,12 +1,52 @@
-// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
-// Pendiente: detalle de un producto (leer params.id)
-/**
- * Página /productos/[id] (por ahora provisional).
- *
- * La carpeta [id] es un segmento dinámico: /productos/3 llega
- * con id = "3". Todavía no lee el id ni pide el producto; la
- * versión completa está en Practica/detalle-paso-a-paso.md.
- */
-export default function Detalle() {
-  return <h2>Detalle del producto</h2>;
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { BotonAgregar } from '@/components/BotonAgregar';
+import {
+  obtenerProducto,
+  obtenerProductos,
+} from '@/lib/productos';
+
+type Props = { params: Promise<{ id: string }> };
+
+// SSG: los 12 productos del catálogo se generan al compilar
+export async function generateStaticParams() {
+  const productos = await obtenerProductos();
+  return productos.map((p) => ({ id: String(p.id) }));
+}
+
+// La página no espera: pasa la promesa params a Detalle
+export default function PaginaProducto({ params }: Props) {
+  return (
+    <Suspense fallback={<p>Cargando producto…</p>}>
+      <Detalle params={params} />
+    </Suspense>
+  );
+}
+
+async function Detalle({ params }: Props) {
+  const { id } = await params; // params es una promesa
+  const producto = await obtenerProducto(id);
+  if (!producto) notFound(); // muestra not-found.tsx
+  return (
+    <article
+      className="flex max-w-md flex-col items-start
+        gap-2"
+    >
+      <Image
+        src={producto.thumbnail}
+        alt={producto.title}
+        width={240}
+        height={240}
+      />
+      <h2>{producto.title}</h2>
+      <p>{producto.description}</p>
+      <p className="font-semibold">${producto.price}</p>
+      <BotonAgregar producto={producto} />
+      <Link href="/productos" className="underline">
+        Volver al catálogo
+      </Link>
+    </article>
+  );
 }

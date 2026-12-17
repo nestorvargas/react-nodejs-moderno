@@ -1,5 +1,3 @@
-// Clase 2 · JavaScript moderno y TypeScript (esquemas con Zod).
-// Clase 4: se copió igual de mi-tienda/src.
 /**
  * Esquemas Zod de la tienda.
  *
@@ -22,7 +20,6 @@ import { z } from "zod";
  */
 export const ProductoSchema = z.object({
   id: z.number().int().positive(),
-  // trim().min(1): un texto hecho solo de espacios no cuenta.
   title: z.string().trim().min(1),
   price: z.number().nonnegative(),
   stock: z.number().int().nonnegative(),

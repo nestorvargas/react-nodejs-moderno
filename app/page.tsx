@@ -1,49 +1,31 @@
-// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
+import Link from 'next/link';
+import { Boletin } from '@/components/Boletin';
+import { contarSuscriptores } from '@/lib/suscriptores';
 
-/**
- * Página de inicio: la URL /.
- *
- * Server Component. Muestra la bienvenida, el contador de
- * suscriptores (se calcula en el servidor) y el formulario del
- * boletín (corre en el navegador).
- */
-import { contarSuscriptores } from "@/lib/suscriptores";
-import { Boletin } from "@/components/Boletin";
-import Link from "next/link";
-
-
-/**
- * Cuántos suscriptores tiene el boletín.
- *
- * Server Component async: puede usar await directamente, sin
- * useEffect ni useState, porque corre en el servidor. El número
- * sale de contarSuscriptores, que está en caché con la etiqueta
- * 'suscriptores': cuando alguien se suscribe, la Server Action
- * llama updateTag y este número se vuelve a calcular.
- */
-async function Contador(){
+// En caché con la etiqueta 'suscriptores'
+async function Contador() {
   const total = await contarSuscriptores();
-
-  return <p>ya somos {total} suscritos en el boletin</p>;
+  return (
+    <p className="mb-2">Ya somos {total} en el boletín.</p>
+  );
 }
 
-// Sin datos se genera solo una vez
-// renderizar menu
-/**
- * Página de inicio.
- *
- * Por qué Link y no <a>: Link navega sin recargar la página (el
- * carrito y el menú se conservan) y además Next.js precarga
- * /productos cuando el enlace aparece en pantalla.
- */
-export default function Inicio(){
+export default function Inicio() {
   return (
     <>
-      <h2>Bienvenido a mi tienda</h2>
-      <p>La tienda ahora se encuentra en next js</p>
-      <Link href="/productos">Ver los Productos</Link>
+      <h2>Bienvenido</h2>
+      <p className="mb-2">
+        La tienda del curso, ahora con Next.js.
+      </p>
+      <Link
+        href="/productos"
+        className="text-blue-700 underline dark:text-blue-300"
+      >
+        Ver los productos
+      </Link>
+      <h2>Boletín</h2>
       <Contador />
       <Boletin />
     </>
-  )
+  );
 }
