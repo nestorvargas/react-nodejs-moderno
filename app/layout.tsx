@@ -7,10 +7,13 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Mi tienda',
-  description: 'La tienda del curso, ahora con Next.js',
+  description: 'La tienda del curso con Next.js',
 };
 
-// Server Component: los proveedores están en providers.tsx
+// Layout raíz (Server Component): el marco común de todas las páginas.
+// Los proveedores (TanStack Query, tema) están en providers.tsx,
+// que es Client Component.
+// LayoutProps<'/'> es un tipo global que genera Next.js.
 export default function RootLayout({
   children,
 }: LayoutProps<'/'>) {
@@ -24,14 +27,29 @@ export default function RootLayout({
               <Link href="/">Inicio</Link>
               <Link href="/productos">Productos</Link>
               <Link href="/buscar">Buscar</Link>
+              <Link href="/deseos">Deseos</Link>
               <Link href="/carrito">Carrito</Link>
             </nav>
+            {/* children: la página de la ruta actual. Sin esta
+                línea no se pinta ninguna página */}
             {children}
-            <footer className="mt-8 text-sm opacity-75">
-              Tasas de cambio:{' '}
+            <footer className="mt-3 border-t pt-3 text-sm text-gray-500">
+              <p>
+                Curso de desarrollo web con Next.js -{' '}
+                <a
+                  href="https://nextjs.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Next.js
+                </a>
+              </p>
+              {/* La API abierta de tasas pide esta atribución */}
+              Tasa de cambio obtenida de{' '}
               <a
                 href="https://www.exchangerate-api.com"
-                className="underline"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 ExchangeRate-API
               </a>

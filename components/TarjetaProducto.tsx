@@ -2,12 +2,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Producto } from '@/types';
 import { BotonAgregar } from './BotonAgregar';
+import { BotonDeseo } from './BotonDeseo';
 import { PrecioCop } from './PrecioCop';
 
 type Props = { producto: Producto };
 
-// Sin "use client": en /productos corre en el servidor;
-// importada desde BuscadorEnVivo, en el navegador
+// La tarjeta de un producto. Sin 'use client': en /productos corre
+// en el servidor; importada desde BuscadorEnVivo, en el navegador.
+// Adentro lleva tres Client Components: PrecioCop, BotonAgregar
+// y BotonDeseo.
 export function TarjetaProducto({ producto }: Props) {
   const agotado = producto.stock === 0;
   return (
@@ -28,6 +31,7 @@ export function TarjetaProducto({ producto }: Props) {
         </Link>
       </h3>
       <p className="font-semibold">${producto.price}</p>
+      {/* El precio convertido a pesos (TanStack Query) */}
       <PrecioCop usd={producto.price} />
       <p>
         {agotado ? 'Agotado' : `Disponibles: ${producto.stock}`}
@@ -40,7 +44,9 @@ export function TarjetaProducto({ producto }: Props) {
           Oferta -{Math.round(producto.discountPercentage)}%
         </span>
       )}
+      {/* Carrito (Zustand) y deseos (TanStack Query) */}
       <BotonAgregar producto={producto} />
+      <BotonDeseo id={producto.id} />
     </article>
   );
 }
