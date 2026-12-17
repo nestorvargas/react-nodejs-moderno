@@ -1,41 +1,30 @@
-'use client'
-// Clase 4 · Next.js y arquitectura híbrida: nuevo en esta clase.
-
-/**
- * Botón «Agregar» de cada producto.
- *
- * Client Component: tiene onClick y usa useCarrito (un hook).
- * Es la única parte de la tarjeta que corre en el navegador.
- */
-
-import { useCarrito } from '@/context/carrito';
+'use client';
+import { useCarrito } from '@/stores/carrito';
 import type { Producto } from '@/types';
 
-/** Props de BotonAgregar. */
-type Props = {
-  producto: Producto;
-};
+type Props = { producto: Producto };
 
-//Client Component: el clic y el carrito viven en el navegador
-
-/**
- * @param props.producto - El producto que se agrega al carrito.
- *   Llega como dato desde la tarjeta, que es un Server Component.
- */
+// Botón "Agregar" de cada tarjeta.
+// Client Component ('use client'): responde a un clic y usa el
+// carrito, que vive en el navegador.
+//
+// Zustand vs. Context (clase 4):
+//   Antes: const { dispatch } = useCarrito();  (del Context)
+//          dispatch({ tipo: 'agregar', producto })
+//   Ahora: const agregar = useCarrito((s) => s.agregar);
+//          agregar(producto)
 export function BotonAgregar({ producto }: Props) {
-  const { dispatch } = useCarrito();
-  // Sin stock no se puede agregar: el botón queda deshabilitado.
-  const agotado = producto.stock === 0;
+  // Selector: (s) => s.agregar toma del store SOLO la acción.
+  // Las acciones nunca cambian, así que este botón no se vuelve
+  // a pintar cuando se agregan o quitan productos del carrito.
+  const agregar = useCarrito((s) => s.agregar);
 
-  // Al hacer clic se envía la acción 'agregar' al reducer del
-  // carrito; el menú y el resumen se actualizan solos.
   return (
     <button
       type="button"
-      disabled={agotado}
-      onClick={() =>
-        dispatch({ tipo: 'agregar', producto })
-      }
+      className="mt-auto"
+      disabled={producto.stock === 0}
+      onClick={() => agregar(producto)}
     >
       Agregar
     </button>

@@ -1,56 +1,52 @@
-// Clase 3 · React a profundidad (tarjeta con memo y onAgregar).
-// Clase 4: pasa a Server Component; el botón es BotonAgregar.
-/**
- * Tarjeta de un producto del catálogo.
- *
- * Server Component (sin 'use client'): se arma en el servidor.
- * Solo BotonAgregar, que necesita el clic y el carrito, corre en
- * el navegador. Así llega menos JavaScript al navegador.
- */
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Producto } from '@/types';
 import { BotonAgregar } from './BotonAgregar';
+import { BotonDeseo } from './BotonDeseo';
+import { PrecioCop } from './PrecioCop';
 
-/** Props de TarjetaProducto. */
-type Props = {
-  producto: Producto;
-};
+type Props = { producto: Producto };
 
-// Server Component: solo muestra datos.
-// BotonAgregar es la única parte que corre en el navegador.
-/**
- * @param props.producto - El producto que se muestra (ya
- *   validado con Zod en lib/productos.ts).
- */
+// La tarjeta de un producto. Sin 'use client': en /productos corre
+// en el servidor; importada desde BuscadorEnVivo, en el navegador.
+// Adentro lleva tres Client Components: PrecioCop, BotonAgregar
+// y BotonDeseo.
 export function TarjetaProducto({ producto }: Props) {
   const agotado = producto.stock === 0;
-
   return (
-    <article className="tarjeta">
-      {/* Image de Next.js y no <img>: entrega la imagen con el tamaño y
-          el formato adecuados, la carga solo cuando se acerca a la
-          pantalla y evita saltos porque conoce width y height. El
-          dominio está permitido en next.config.ts. */}
+    <article
+      className="flex flex-col gap-1.5 rounded-xl border
+        p-4"
+    >
       <Image
         src={producto.thumbnail}
         alt={producto.title}
         width={160}
         height={160}
+        className="aspect-square w-full object-contain"
       />
-      <h3>{producto.title}</h3>
-      <p className="precio">${producto.price}</p>
+      <h3 className="font-semibold hover:underline">
+        <Link href={`/productos/${producto.id}`}>
+          {producto.title}
+        </Link>
+      </h3>
+      <p className="font-semibold">${producto.price}</p>
+      {/* El precio convertido a pesos (TanStack Query) */}
+      <PrecioCop usd={producto.price} />
       <p>
         {agotado ? 'Agotado' : `Disponibles: ${producto.stock}`}
       </p>
-      {/* && pinta la oferta solo si el descuento es mayor a 10 %. */}
       {producto.discountPercentage > 10 && (
-        <span className="oferta">
+        <span
+          className="self-start rounded-md bg-red-600 px-2
+            text-sm text-white"
+        >
           Oferta -{Math.round(producto.discountPercentage)}%
         </span>
       )}
-      {/* Se le pasa el producto (datos), no una función: un Server
-          Component no puede pasarle funciones a un Client Component. */}
+      {/* Carrito (Zustand) y deseos (TanStack Query) */}
       <BotonAgregar producto={producto} />
+      <BotonDeseo id={producto.id} />
     </article>
   );
 }

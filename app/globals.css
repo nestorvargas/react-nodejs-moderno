@@ -1,28 +1,19 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-.menu{
-  display: flex;
-  gap: 16px;
-  margin-bottom: 16px;
-}
+/* dark: funciona dentro de .oscuro (la pone Pagina) */
+@custom-variant dark (&:where(.oscuro, .oscuro *));
 
-.menu a{
-  color: #000;
-  text-decoration: none;
-}
-
-.menu a.active{
-  font-weight: bold;
-}
-
-.tarjeta a{
-  color:inherit;
-}
-
-.detalle {
-  display: flex;
-  gap: 8px;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 400px;
+/* Estilos de las etiquetas que se repiten en toda la app */
+@layer base {
+  h2 {
+    @apply mt-4 mb-2 text-xl font-semibold;
+  }
+  button {
+    @apply cursor-pointer rounded-md border px-3 py-1;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  input,
+  select {
+    @apply rounded-md border px-3 py-2;
+  }
 }
