@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 export type Tema = 'claro' | 'oscuro';
 
@@ -10,10 +10,12 @@ export const TemaContext = createContext<ValorTema | null>(
   null,
 );
 
-// Hook propio para leer el tema desde cualquier componente
+// React 19: use() lee el contexto, igual que useContext
 export function useTema() {
-  const valor = useContext(TemaContext);
+  const valor = use(TemaContext);
   if (!valor)
-    throw new Error('Falta <TemaProvider> en layout.tsx');
+    throw new Error(
+      'Falta <TemaProvider> en app/providers.tsx',
+    );
   return valor;
 }

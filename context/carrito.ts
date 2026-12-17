@@ -1,8 +1,4 @@
-import {
-  createContext,
-  useContext,
-  type Dispatch,
-} from 'react';
+import { createContext, use, type Dispatch } from 'react';
 import type { Producto } from '../types';
 import type { Accion } from './carritoReducer';
 
@@ -16,10 +12,12 @@ type ValorCarrito = {
 export const CarritoContext =
   createContext<ValorCarrito | null>(null);
 
-// Hook propio para leer el carrito desde cualquier componente
+// React 19: use() lee el contexto, igual que useContext
 export function useCarrito() {
-  const valor = useContext(CarritoContext);
+  const valor = use(CarritoContext);
   if (!valor)
-    throw new Error('Falta <CarritoProvider> en layout.tsx');
+    throw new Error(
+      'Falta <CarritoProvider> en app/providers.tsx',
+    );
   return valor;
 }
