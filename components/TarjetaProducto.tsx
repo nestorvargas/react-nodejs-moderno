@@ -2,10 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Producto } from '@/types';
 import { BotonAgregar } from './BotonAgregar';
+import { PrecioCop } from './PrecioCop';
 
 type Props = { producto: Producto };
 
-// Server Component con un Client Component adentro
+// Sin "use client": en /productos corre en el servidor;
+// importada desde BuscadorEnVivo, en el navegador
 export function TarjetaProducto({ producto }: Props) {
   const agotado = producto.stock === 0;
   return (
@@ -26,6 +28,7 @@ export function TarjetaProducto({ producto }: Props) {
         </Link>
       </h3>
       <p className="font-semibold">${producto.price}</p>
+      <PrecioCop usd={producto.price} />
       <p>
         {agotado ? 'Agotado' : `Disponibles: ${producto.stock}`}
       </p>
