@@ -1,17 +1,12 @@
-'use client';
 import type { ReactNode } from 'react';
-import { useTema } from '@/context/tema';
 
-// Pone la clase del tema: con ella funciona dark:
+// El marco de la página: centra todo y le da un ancho máximo.
+// Clase 6: ya no pone la clase del tema (lo hace next-themes en
+// <html>), así que dejó de ser Client Component. Y ya no es
+// <main>: el <main> va solo alrededor del contenido, en el
+// layout (accesibilidad, proyecto parte B).
 export function Pagina({ children }: { children: ReactNode }) {
-  const { tema } = useTema();
   return (
-    <div
-      className={`${tema} min-h-screen bg-white
-        text-neutral-900 dark:bg-neutral-900
-        dark:text-neutral-50 dark:scheme-dark`}
-    >
-      <main className="mx-auto max-w-5xl p-4">{children}</main>
-    </div>
+    <div className="mx-auto max-w-5xl p-4">{children}</div>
   );
 }
