@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { useQuitarDeseo } from '@/hooks/useQuitarDeseo';
 import { pedirDeseos } from '@/lib/apiDeseos';
 
@@ -40,12 +41,14 @@ export function ListaDeseos() {
             </Link>
             <span>${p.price}</span>
             {/* Desaparece al instante (actualización optimista) */}
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => quitar.mutate(p.id)}
             >
               Quitar
-            </button>
+              <span className="sr-only"> {p.title}</span>
+            </Button>
           </li>
         ))}
       </ul>

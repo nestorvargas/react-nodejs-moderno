@@ -4,12 +4,16 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
 import { agregarDeseo, pedirDeseos } from '@/lib/apiDeseos';
 
 // Botón "♡ A deseos" de cada tarjeta.
 // useQuery: lee la lista para saber si este producto ya está.
 // useMutation: lo agrega con POST /api/deseos.
-export function BotonDeseo({ id }: { id: number }) {
+// nombre: solo para el lector de pantalla (clase 6)
+type Props = { id: number; nombre: string };
+
+export function BotonDeseo({ id, nombre }: Props) {
   const queryClient = useQueryClient();
 
   // Misma queryKey en todas las tarjetas: una sola petición,
@@ -34,18 +38,21 @@ export function BotonDeseo({ id }: { id: number }) {
   // Mientras se guarda (1 segundo en lib/deseos.ts)
   if (guardar.isPending)
     return (
-      <button type="button" disabled>
+      <Button variant="outline" disabled>
         Guardando…
-      </button>
+      </Button>
     );
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
       disabled={yaEsta}
       onClick={() => guardar.mutate(id)}
     >
-      {yaEsta ? '♥ En deseos' : '♡ A deseos'}
-    </button>
+      {/* El corazón es decorativo: el lector no lo lee */}
+      <span aria-hidden="true">{yaEsta ? '♥' : '♡'}</span>
+      {yaEsta ? 'En deseos' : 'A deseos'}
+      <span className="sr-only">: {nombre}</span>
+    </Button>
   );
 }
