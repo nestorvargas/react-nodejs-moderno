@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, test } from 'vitest';
+import { useCarrito } from '@/stores/carrito';
+import { crearProducto } from '@/test/ayudas';
+import { BotonAgregar } from './BotonAgregar';
+
+beforeEach(() => {
+  useCarrito.setState({ lineas: [] });
+  localStorage.clear();
+});
+
+describe('BotonAgregar', () => {
+  test('su nombre accesible dice qué producto agrega (texto sr-only)', () => {
+    render(<BotonAgregar producto={crearProducto({ title: 'Mascara' })} />);
+    // Se ve «Agregar», pero el lector oye «Agregar Mascara al carrito».
+    // \s*: jsdom recorta el espacio inicial del <span> sr-only (un
+    // navegador real sí lo conserva), así aceptamos ambos casos
+    expect(
+      screen.getByRole('button', { name: /^agregar\s*mascara al carrito$/i }),
+    ).toBeInTheDocument();
+  });
+
+  test('al hacer clic agrega el producto al carrito', async () => {
+    const usuario = userEvent.setup();
+    const producto = crearProducto();
+    render(<BotonAgregar producto={producto} />);
+
+    await usuario.click(screen.getByRole('button', { name: /agregar/i }));
+    await usuario.click(screen.getByRole('button', { name: /agregar/i }));
+
+    expect(useCarrito.getState().lineas).toEqual([{ producto, cantidad: 2 }]);
+  });
+
+  test('sin stock queda desactivado y no agrega nada', async () => {
+    const usuario = userEvent.setup();
+    render(<BotonAgregar producto={crearProducto({ stock: 0 })} />);
+
+    const boton = screen.getByRole('button', { name: /agregar/i });
+    expect(boton).toBeDisabled();
+    await usuario.click(boton);
+    expect(useCarrito.getState().lineas).toEqual([]);
+  });
+});
