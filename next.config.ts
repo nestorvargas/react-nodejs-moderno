@@ -8,15 +8,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [new URL('https://cdn.dummyjson.com/**')],
   },
-  // Tailwind procesa los .css (sin PostCSS)
-  turbopack: {
-    rules: {
-      '*.css': {
-        loaders: ['@tailwindcss/turbopack'],
-        as: '*.css',
-      },
-    },
-  },
+  // Clase 6: ya no hay bloque turbopack. Tailwind se conecta
+  // en postcss.config.mjs, que leen Next.js y Storybook.
 };
 
 export default nextConfig;
