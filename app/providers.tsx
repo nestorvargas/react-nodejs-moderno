@@ -7,8 +7,8 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { ThemeProvider } from 'next-themes';
 import { type ReactNode, useEffect } from 'react';
-import { TemaProvider } from '@/context/TemaProvider';
 import { useCarrito } from '@/stores/carrito';
 
 // Crea el cliente de TanStack Query: guarda la caché de todas las
@@ -38,9 +38,14 @@ function obtenerCliente() {
 
 // Envuelve toda la app (lo usa app/layout.tsx):
 // - QueryClientProvider: estado del servidor (TanStack Query)
-// - TemaProvider: el tema claro/oscuro (Context)
+// - ThemeProvider (next-themes): el tema claro u oscuro; pone
+//   la clase "dark" en <html> y la recuerda en localStorage
 // - ReactQueryDevtools: el panel para ver la caché (solo en desarrollo)
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const queryClient = obtenerCliente();
 
   // El carrito (Zustand + persist) se creó con skipHydration: aquí,
@@ -58,7 +63,17 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TemaProvider>{children}</TemaProvider>
+      {/* attribute="class": usa la clase dark (la de shadcn).
+          defaultTheme="system": al principio, el del sistema.
+          disableTransitionOnChange: sin animaciones al cambiar */}
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        {children}
+      </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

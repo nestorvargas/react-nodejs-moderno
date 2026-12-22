@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Geist } from 'next/font/google';
 import { Encabezado } from '@/components/Encabezado';
+import { Menu } from '@/components/Menu';
 import { Pagina } from '@/components/Pagina';
+import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import './globals.css';
+
+// La fuente Geist (la agregó shadcn init): queda en --font-sans
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
   title: 'Mi tienda',
@@ -13,27 +18,36 @@ export const metadata: Metadata = {
 // Layout raíz (Server Component): el marco común de todas las páginas.
 // Los proveedores (TanStack Query, tema) están en providers.tsx,
 // que es Client Component.
-// LayoutProps<'/'> es un tipo global que genera Next.js.
+// suppressHydrationWarning: next-themes pone la clase "dark" en
+// <html> antes de que cargue React; el servidor no la conoce.
 export default function RootLayout({
   children,
 }: LayoutProps<'/'>) {
   return (
-    <html lang="es">
+    <html
+      lang="es"
+      className={cn('font-sans', geist.variable)}
+      suppressHydrationWarning
+    >
       <body>
         <Providers>
+          {/* Saltar al contenido: el primer Tab llega aquí. sr-only
+              lo esconde hasta que recibe el foco (focus:not-sr-only) */}
+          <a
+            href="#contenido"
+            className="sr-only focus:not-sr-only focus:absolute
+              focus:top-2 focus:left-2 focus:z-50 focus:rounded-md
+              focus:bg-marca focus:px-3 focus:py-2 focus:text-white"
+          >
+            Saltar al contenido
+          </a>
           <Pagina>
             <Encabezado nombre="Mi tienda" />
-            <nav className="mb-3 flex gap-4 underline">
-              <Link href="/">Inicio</Link>
-              <Link href="/productos">Productos</Link>
-              <Link href="/buscar">Buscar</Link>
-              <Link href="/deseos">Deseos</Link>
-              <Link href="/carrito">Carrito</Link>
-            </nav>
-            {/* children: la página de la ruta actual. Sin esta
-                línea no se pinta ninguna página */}
-            {children}
-            <footer className="mt-3 border-t pt-3 text-sm text-gray-500">
+            <Menu />
+            {/* main: el contenido de la página actual; el enlace
+                «Saltar al contenido» lleva aquí (id="contenido") */}
+            <main id="contenido">{children}</main>
+            <footer className="mt-3 border-t pt-3 text-sm text-muted-foreground">
               <p>
                 Curso de desarrollo web con Next.js -{' '}
                 <a
