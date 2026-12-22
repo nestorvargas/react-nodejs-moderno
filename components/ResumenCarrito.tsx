@@ -1,5 +1,7 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { useCarrito } from '@/stores/carrito';
+import { VaciarCarrito } from './VaciarCarrito';
 
 // El contenido de /carrito: las líneas, el total y los botones.
 export function ResumenCarrito() {
@@ -27,18 +29,19 @@ export function ResumenCarrito() {
         {lineas.map(({ producto, cantidad }) => (
           <li key={producto.id}>
             {producto.title} × {cantidad}{' '}
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => quitar(producto.id)}
             >
               Quitar
-            </button>
+              <span className="sr-only"> {producto.title}</span>
+            </Button>
           </li>
         ))}
       </ul>
-      <button type="button" onClick={vaciar}>
-        Vaciar carrito
-      </button>
+      {/* Clase 6: pide confirmación en un diálogo */}
+      <VaciarCarrito onVaciar={vaciar} />
     </aside>
   );
 }

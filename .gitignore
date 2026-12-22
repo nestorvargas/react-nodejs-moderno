@@ -10,3 +10,14 @@ next-env.d.ts
 .DS_Store
 *.log
 .env*
+
+*storybook.log
+storybook-static
+
+# pruebas
+playwright-report/
+test-results/
+coverage/
+
+# Claude Code (agentes y memoria locales)
+.claude/

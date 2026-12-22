@@ -10,7 +10,8 @@ export const metadata = {
 export default function BuscarPage() {
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Buscar productos</h1>
+      {/* h2 como las demás páginas: el h1 es «Mi tienda» */}
+      <h2>Buscar productos</h2>
       <BuscadorEnVivo />
     </>
   );

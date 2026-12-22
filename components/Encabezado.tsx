@@ -1,21 +1,17 @@
 'use client';
 import { useEffect } from 'react';
-import { useTema } from '@/context/tema';
 import { useCarrito } from '@/stores/carrito';
+import { BotonTema } from './BotonTema';
 
 type Props = { nombre: string };
 
 // Encabezado de todas las páginas: nombre, contador del carrito
-// y botón del tema.
+// y botón del tema (clase 6: BotonTema con next-themes).
 export function Encabezado({ nombre }: Props) {
-  // Zustand con selector: suma las unidades de todas las líneas.
-  // Ejemplo: [{ mascara, cantidad: 2 }, { labial, cantidad: 1 }] → 3
-  // El selector devuelve un número: el encabezado solo se vuelve
-  // a pintar si ese número cambia, no con cada cambio del store.
+  // Zustand con selector: suma las unidades de todas las líneas
   const unidades = useCarrito((s) =>
     s.lineas.reduce((n, l) => n + l.cantidad, 0),
   );
-  const { tema, cambiarTema } = useTema(); // Context
 
   // Efecto: sincroniza el título de la pestaña con el carrito
   useEffect(() => {
@@ -24,11 +20,20 @@ export function Encabezado({ nombre }: Props) {
 
   return (
     <header className="flex items-center gap-4 py-2">
-      <h1 className="mr-auto text-3xl font-bold">{nombre}</h1>
-      <span>🛒 {unidades}</span>
-      <button type="button" onClick={cambiarTema}>
-        {tema === 'claro' ? '🌙 Oscuro' : '☀️ Claro'}
-      </button>
+      {/* font-titulos y decoration-marca salen del @theme */}
+      <h1 className="mr-auto font-titulos text-3xl font-bold underline decoration-marca decoration-4">
+        {nombre}
+      </h1>
+      {/* role="status": el lector anuncia el nuevo número al
+          agregar. El emoji es decorativo (aria-hidden) */}
+      <span role="status">
+        <span aria-hidden="true">🛒</span>
+        <span className="sr-only">
+          Productos en el carrito:
+        </span>{' '}
+        {unidades}
+      </span>
+      <BotonTema />
     </header>
   );
 }

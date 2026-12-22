@@ -6,14 +6,15 @@ export async function ListaProductos() {
   const productos = await obtenerProductos();
   if (productos.length === 0) return <p>No hay productos</p>;
   return (
-    // 2 columnas; 3 desde sm (640 px); 4 desde lg (1024 px)
-    <section
-      className="grid grid-cols-2 gap-4 sm:grid-cols-3
-        lg:grid-cols-4"
-    >
+    // Mobile first: 1 columna en el celular; 2 desde sm (640 px),
+    // 3 desde lg (1024 px) y 4 desde xl (1280 px)
+    // ul y li: el lector dice «lista, 12 elementos»
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {productos.map((p) => (
-        <TarjetaProducto key={p.id} producto={p} />
+        <li key={p.id}>
+          <TarjetaProducto producto={p} />
+        </li>
       ))}
-    </section>
+    </ul>
   );
 }

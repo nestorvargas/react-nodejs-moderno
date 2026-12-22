@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { useCarrito } from '@/stores/carrito';
 import type { Producto } from '@/types';
 
@@ -20,13 +21,18 @@ export function BotonAgregar({ producto }: Props) {
   const agregar = useCarrito((s) => s.agregar);
 
   return (
-    <button
-      type="button"
-      className="mt-auto"
+    // boton con clases de tailwind y variantes de shadcn/ui, que se desactiva si no hay stock
+    <Button
       disabled={producto.stock === 0}
       onClick={() => agregar(producto)}
     >
       Agregar
-    </button>
+      {/* Doce botones «Agregar» iguales no dicen cuál producto:
+          el lector de pantalla también lee este texto oculto */}
+      <span className="sr-only">
+        {' '}
+        {producto.title} al carrito
+      </span>
+    </Button>
   );
 }

@@ -1,0 +1,38 @@
+// Sass: CSS con variables, anidación y mixins.
+// Next.js lo compila a CSS (y lo minifica en pnpm build).
+// .module.scss: cada clase recibe un nombre único, así que
+// .etiqueta no choca con ninguna otra clase de la app.
+@use 'sass:color';
+
+// Variables de Sass: existen solo al compilar
+$orange: #ff6600;
+$white: #ffffff;
+$radio: 5px;
+
+// Un mixin: un bloque de estilos que se reutiliza.
+// Recibe el color de fondo y el del texto.
+@mixin pildora($fondo, $colorTexto) {
+  background-color: $fondo;
+  color: $colorTexto;
+  border-radius: $radio;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.etiqueta {
+  @include pildora($orange, $white);
+  align-self: flex-start;
+
+  // Anidación: & es .etiqueta (queda .etiqueta:hover).
+  // color.scale oscurece el naranja un 10 % al compilar.
+  &:hover {
+    background-color: color.scale($orange, $lightness: -10%);
+  }
+
+  // .etiqueta.grande: las ofertas de 15 % o más
+  &.grande {
+    font-weight: bold;
+  }
+}
