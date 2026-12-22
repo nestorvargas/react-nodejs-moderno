@@ -1,0 +1,29 @@
+// Hoja de estilos de public/promo.html, una página estática que
+// no pasa por Next.js. La compila el CLI de Sass:
+//   pnpm css        → public/promo.css comprimido (minificado)
+//   pnpm css:watch  → la vuelve a compilar con cada cambio
+$marca: #ffe900;
+$texto: #111111;
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: $texto;
+}
+
+.promo {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 2rem;
+  border-radius: 1rem;
+  background: $marca;
+
+  h1 {
+    margin-top: 0;
+  }
+
+  a {
+    color: $texto;
+    font-weight: 700;
+  }
+}
