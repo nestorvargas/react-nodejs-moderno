@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { guardarDeseo, listarDeseos } from '@/lib/deseos';
 import { obtenerProducto } from '@/lib/productos';
 import { crearProducto } from '@/test/ayudas';
@@ -8,17 +8,17 @@ import { GET, POST } from './route';
 // Se simulan las capas de abajo: aquí solo importa lo que hace el
 // handler (validar, elegir el código HTTP, armar la respuesta).
 // lib/deseos y lib/productos ya tienen sus propias pruebas.
-vi.mock('@/lib/deseos', () => ({
-  listarDeseos: vi.fn(),
-  guardarDeseo: vi.fn(),
+jest.mock('@/lib/deseos', () => ({
+  listarDeseos: jest.fn(),
+  guardarDeseo: jest.fn(),
 }));
-vi.mock('@/lib/productos', () => ({ obtenerProducto: vi.fn() }));
+jest.mock('@/lib/productos', () => ({ obtenerProducto: jest.fn() }));
 
 const mascara = crearProducto({ id: 1 });
 const detalle = { ...mascara, description: 'Una máscara' };
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  jest.clearAllMocks();
 });
 
 // Un POST con el cuerpo tal cual (texto), para poder mandar
@@ -34,7 +34,7 @@ const post = (cuerpo: string) =>
 
 describe('GET /api/deseos', () => {
   test('devuelve la lista de deseos', async () => {
-    vi.mocked(listarDeseos).mockResolvedValue([mascara]);
+    jest.mocked(listarDeseos).mockResolvedValue([mascara]);
     const res = await GET();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([mascara]);
@@ -43,8 +43,8 @@ describe('GET /api/deseos', () => {
 
 describe('POST /api/deseos', () => {
   test('201 con el producto guardado', async () => {
-    vi.mocked(obtenerProducto).mockResolvedValue(detalle);
-    vi.mocked(guardarDeseo).mockImplementation(async (p) => p);
+    jest.mocked(obtenerProducto).mockResolvedValue(detalle);
+    jest.mocked(guardarDeseo).mockImplementation(async (p) => p);
 
     const res = await post(JSON.stringify({ id: 1 }));
     expect(res.status).toBe(201);
@@ -68,7 +68,7 @@ describe('POST /api/deseos', () => {
   });
 
   test('404 si el producto no existe en el catálogo', async () => {
-    vi.mocked(obtenerProducto).mockResolvedValue(null);
+    jest.mocked(obtenerProducto).mockResolvedValue(null);
     const res = await post(JSON.stringify({ id: 9999 }));
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'Ese producto no existe' });

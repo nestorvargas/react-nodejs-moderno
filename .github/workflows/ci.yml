@@ -1,0 +1,30 @@
+# Clase 7: integración continua (CI) con GitHub Actions.
+# En cada pull request y en cada push a main, GitHub corre en
+# una máquina limpia lo mismo que corres tú antes de subir.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # Node 24: el que pide Next.js 16 y el que usa Vercel
+          cache: pnpm
+      # --frozen-lockfile: falla si pnpm-lock.yaml no coincide
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:run
+      # Chromium y las librerías de Linux que necesita
+      - run: pnpm exec playwright install --with-deps chromium
+      # test:e2e compila (pnpm build) y prueba en el navegador
+      - run: pnpm test:e2e

@@ -3,3 +3,19 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - vite@8.4.5
+
+# Clase 7 — seguridad (pnpm audit): versiones corregidas de paquetes
+# que traen Jest y jsdom por dentro. Jest ya está en su última
+# versión y todavía no las actualizó, así que se fuerzan aquí.
+# Solo se reemplazan los rangos vulnerables (la clave dice cuál):
+# otras versiones de estos paquetes no se tocan.
+# Son herramientas de prueba: no llegan al código que se publica.
+# Cuando Jest las actualice, se pueden quitar (revisar con pnpm audit).
+overrides:
+  # GHSA-3g3m-2fjr-6pw4 y GHSA-qxr8-q827-836c (moderadas)
+  'glob@>=9.0.0 <14.0.6': ^14.0.9
+  # GHSA-c859-jr93-m5j4 y otra de denegación de servicio (moderadas)
+  'minimatch@>=7.0.0 <11.0.8': ^11.0.22
+  # Denegación de servicio (alta). parse5 8 es solo módulo ES: jsdom
+  # lo carga con require(), que funciona desde Node 22.12
+  'parse5@>=7.0.0 <8.1.1': ^8.1.1

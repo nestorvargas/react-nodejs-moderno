@@ -8,11 +8,17 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Clase 6: storybook-static es el build de Storybook
+  // Clase 6: storybook-static es el build de Storybook.
+  // Clase 7: los reportes de cobertura y de Playwright
   globalIgnores([
     '.next/**',
     'next-env.d.ts',
     'storybook-static/**',
+    'coverage/**',
+    'playwright-report/**',
+    'test-results/**',
+    // Clase 7: lo genera `msw init` (no lo escribimos nosotros)
+    'public/mockServiceWorker.js',
   ]),
   ...storybook.configs['flat/recommended'],
 ]);

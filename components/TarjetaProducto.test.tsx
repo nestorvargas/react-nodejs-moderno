@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { pedirTasa } from '@/lib/api';
 import { pedirDeseos } from '@/lib/apiDeseos';
 import { crearProducto, renderConQuery } from '@/test/ayudas';
@@ -8,19 +8,19 @@ import { TarjetaProducto } from './TarjetaProducto';
 // La tarjeta no es Client Component, pero lleva adentro PrecioCop
 // y BotonDeseo (TanStack Query): por eso renderConQuery y por eso
 // se simulan sus funciones de lib/
-vi.mock('@/lib/api', () => ({ pedirTasa: vi.fn() }));
-vi.mock('@/lib/apiDeseos', () => ({
-  pedirDeseos: vi.fn(),
-  agregarDeseo: vi.fn(),
+jest.mock('@/lib/api', () => ({ pedirTasa: jest.fn() }));
+jest.mock('@/lib/apiDeseos', () => ({
+  pedirDeseos: jest.fn(),
+  agregarDeseo: jest.fn(),
 }));
 
 beforeEach(() => {
-  vi.mocked(pedirTasa).mockResolvedValue({
+  jest.mocked(pedirTasa).mockResolvedValue({
     moneda: 'COP',
     tasa: 4000,
     fecha: 'Mon, 21 Dec 2026',
   });
-  vi.mocked(pedirDeseos).mockResolvedValue([]);
+  jest.mocked(pedirDeseos).mockResolvedValue([]);
 });
 
 describe('TarjetaProducto', () => {

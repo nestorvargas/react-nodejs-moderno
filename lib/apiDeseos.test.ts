@@ -1,17 +1,17 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { crearProducto, respuestaJson } from '@/test/ayudas';
 import { agregarDeseo, pedirDeseos, quitarDeseo } from './apiDeseos';
 
 // Igual que lib/api.test.ts: fetch falso, nada sale a la red.
-const fetchFalso = vi.fn<typeof fetch>();
+const fetchFalso = jest.fn<typeof fetch>();
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', fetchFalso);
+  jest.spyOn(globalThis, 'fetch').mockImplementation(fetchFalso);
 });
 
 afterEach(() => {
   fetchFalso.mockReset();
-  vi.unstubAllGlobals();
+  jest.restoreAllMocks();
 });
 
 const mascara = crearProducto({ id: 1 });

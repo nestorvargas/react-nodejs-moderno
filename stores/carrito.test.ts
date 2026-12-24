@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { crearProducto } from '@/test/ayudas';
 import { useCarrito } from './carrito';
 

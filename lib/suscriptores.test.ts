@@ -1,26 +1,26 @@
-// @vitest-environment node
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { agregarSuscriptor, contarSuscriptores } from './suscriptores';
 
 // cacheLife y cacheTag solo existen dentro de Next.js. Fuera de él
 // 'use cache' es un texto sin efecto, así que basta con funciones
 // vacías para poder llamar a contarSuscriptores.
-vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
 const g = globalThis as unknown as { suscriptores?: string[] };
 
 beforeEach(() => {
   g.suscriptores?.splice(0);
-  vi.useFakeTimers();
+  jest.useFakeTimers();
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  jest.useRealTimers();
 });
 
 async function suscribirSinEspera(correo: string) {
   const promesa = agregarSuscriptor(correo);
-  await vi.advanceTimersByTimeAsync(1000);
+  await jest.advanceTimersByTimeAsync(1000);
   await promesa;
 }
 

@@ -1,12 +1,12 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { borrarDeseo } from '@/lib/deseos';
 import { DELETE } from './route';
 
-vi.mock('@/lib/deseos', () => ({ borrarDeseo: vi.fn() }));
+jest.mock('@/lib/deseos', () => ({ borrarDeseo: jest.fn() }));
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  jest.clearAllMocks();
 });
 
 // El segundo argumento imita lo que manda Next.js: params es una
@@ -19,7 +19,7 @@ const borrar = (id: string) =>
 
 describe('DELETE /api/deseos/[id]', () => {
   test('204 sin cuerpo si se borró', async () => {
-    vi.mocked(borrarDeseo).mockResolvedValue(true);
+    jest.mocked(borrarDeseo).mockResolvedValue(true);
     const res = await borrar('1');
     expect(res.status).toBe(204);
     expect(await res.text()).toBe('');
@@ -28,7 +28,7 @@ describe('DELETE /api/deseos/[id]', () => {
   });
 
   test('404 si el producto no estaba en la lista', async () => {
-    vi.mocked(borrarDeseo).mockResolvedValue(false);
+    jest.mocked(borrarDeseo).mockResolvedValue(false);
     const res = await borrar('9999');
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({

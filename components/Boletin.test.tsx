@@ -1,15 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { suscribir } from '@/app/acciones';
 import { Boletin } from './Boletin';
 
 // La Server Action se simula: en las pruebas no hay servidor de
 // Next.js. useActionState la llama igual que en la app.
-vi.mock('@/app/acciones', () => ({ suscribir: vi.fn() }));
+jest.mock('@/app/acciones', () => ({ suscribir: jest.fn() }));
 
 beforeEach(() => {
-  vi.mocked(suscribir).mockReset();
+  jest.mocked(suscribir).mockReset();
 });
 
 describe('Boletin', () => {
@@ -42,7 +42,7 @@ describe('Boletin', () => {
 
   test('si la acción rechaza el correo, marca aria-invalid y muestra el error', async () => {
     const usuario = userEvent.setup();
-    vi.mocked(suscribir).mockResolvedValue({
+    jest.mocked(suscribir).mockResolvedValue({
       ok: false,
       mensaje: 'Escribe un correo válido',
     });
@@ -55,7 +55,7 @@ describe('Boletin', () => {
 
     // El status ya existía (vacío): hay que esperar a que cambie
     // su texto, no a que aparezca
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent(
         'Escribe un correo válido',
       ),
@@ -68,7 +68,7 @@ describe('Boletin', () => {
 
   test('envía el correo escrito a la acción y muestra la confirmación', async () => {
     const usuario = userEvent.setup();
-    vi.mocked(suscribir).mockResolvedValue({
+    jest.mocked(suscribir).mockResolvedValue({
       ok: true,
       mensaje: '¡Listo! Te escribiremos a ana@correo.com',
     });
@@ -77,7 +77,7 @@ describe('Boletin', () => {
     await usuario.type(screen.getByLabelText('Tu correo'), 'ana@correo.com');
     await usuario.click(screen.getByRole('button', { name: 'Suscribirme' }));
 
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent(
         /te escribiremos a ana@correo\.com/i,
       ),
@@ -87,7 +87,7 @@ describe('Boletin', () => {
       'false',
     );
     // La acción recibe (estadoAnterior, FormData) como en Next.js
-    const [anterior, datos] = vi.mocked(suscribir).mock.calls[0];
+    const [anterior, datos] = jest.mocked(suscribir).mock.calls[0];
     expect(anterior).toBeNull();
     expect(datos.get('correo')).toBe('ana@correo.com');
   });
@@ -95,7 +95,7 @@ describe('Boletin', () => {
   test('mientras se envía, el botón dice «Enviando…» y se desactiva', async () => {
     const usuario = userEvent.setup();
     let terminar!: () => void;
-    vi.mocked(suscribir).mockImplementation(
+    jest.mocked(suscribir).mockImplementation(
       () =>
         new Promise((r) => {
           terminar = () => r({ ok: true, mensaje: 'Listo' });

@@ -1,11 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import { usePathname } from 'next/navigation';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from '@jest/globals';
 import { Menu } from './Menu';
 
 // usePathname necesita el router de Next.js: lo simulamos para
 // elegir en qué página "estamos"
-vi.mock('next/navigation', () => ({ usePathname: vi.fn() }));
+jest.mock('next/navigation', () => ({ usePathname: jest.fn() }));
 
 // El href y el aria-current de cada enlace, para comparar de una vez
 function enlacesActuales() {
@@ -17,7 +17,7 @@ function enlacesActuales() {
 
 describe('Menu', () => {
   test('es una navegación con nombre «Principal»', () => {
-    vi.mocked(usePathname).mockReturnValue('/');
+    jest.mocked(usePathname).mockReturnValue('/');
     render(<Menu />);
     expect(
       screen.getByRole('navigation', { name: 'Principal' }),
@@ -25,7 +25,7 @@ describe('Menu', () => {
   });
 
   test('agrupa los enlaces en dos listas con nombre: «Tienda» y «Lo mío»', () => {
-    vi.mocked(usePathname).mockReturnValue('/');
+    jest.mocked(usePathname).mockReturnValue('/');
     render(<Menu />);
     const tienda = screen.getByRole('list', { name: 'Tienda' });
     const mio = screen.getByRole('list', { name: 'Lo mío' });
@@ -47,7 +47,7 @@ describe('Menu', () => {
   });
 
   test('los íconos son decorativos: el nombre del enlace es solo el texto', () => {
-    vi.mocked(usePathname).mockReturnValue('/');
+    jest.mocked(usePathname).mockReturnValue('/');
     render(<Menu />);
     expect(screen.getByRole('link', { name: 'Carrito' })).toBeInTheDocument();
   });
@@ -59,13 +59,13 @@ describe('Menu', () => {
     // Subrutas: el detalle de un producto marca «Productos»
     ['/productos/1', '/productos'],
   ])('en %s marca SOLO %s con aria-current="page"', (ruta, esperado) => {
-    vi.mocked(usePathname).mockReturnValue(ruta);
+    jest.mocked(usePathname).mockReturnValue(ruta);
     render(<Menu />);
     expect(enlacesActuales()).toEqual([esperado]);
   });
 
   test('«Inicio» solo se marca con «/» exacto', () => {
-    vi.mocked(usePathname).mockReturnValue('/buscar');
+    jest.mocked(usePathname).mockReturnValue('/buscar');
     render(<Menu />);
     expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute(
       'aria-current',
@@ -73,7 +73,7 @@ describe('Menu', () => {
   });
 
   test('una ruta que solo empieza igual (/productosx) no marca «Productos»', () => {
-    vi.mocked(usePathname).mockReturnValue('/productosx');
+    jest.mocked(usePathname).mockReturnValue('/productosx');
     render(<Menu />);
     expect(enlacesActuales()).toEqual([]);
   });

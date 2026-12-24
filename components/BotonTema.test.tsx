@@ -1,17 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useTheme } from 'next-themes';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { BotonTema } from './BotonTema';
 
 // next-themes necesita su ThemeProvider: simulamos useTheme para
 // decidir el tema actual y espiar setTheme
-vi.mock('next-themes', () => ({ useTheme: vi.fn() }));
+jest.mock('next-themes', () => ({ useTheme: jest.fn() }));
 
-const setTheme = vi.fn();
+const setTheme = jest.fn();
 
 function conTema(resolvedTheme: 'light' | 'dark') {
-  vi.mocked(useTheme).mockReturnValue({
+  jest.mocked(useTheme).mockReturnValue({
     resolvedTheme,
     setTheme,
     themes: ['light', 'dark'],

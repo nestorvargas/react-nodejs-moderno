@@ -1,12 +1,12 @@
-// @vitest-environment node
+/** @jest-environment node */
 // Código de servidor: corre en Node, no necesita DOM.
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { crearProducto } from '@/test/ayudas';
 import { borrarDeseo, guardarDeseo, listarDeseos } from './deseos';
 
 // connection() solo funciona dentro de una petición de Next.js:
 // aquí la cambiamos por una función que no hace nada
-vi.mock('next/server', () => ({ connection: vi.fn() }));
+jest.mock('next/server', () => ({ connection: jest.fn() }));
 
 // La lista vive en globalThis.deseos. splice(0) la vacía sin
 // cambiar la referencia (el módulo guardó esa misma lista)
@@ -16,16 +16,16 @@ beforeEach(() => {
   g.deseos?.splice(0);
   // Relojes falsos: la "base de datos lenta" espera 1 s con
   // setTimeout; así no esperamos de verdad
-  vi.useFakeTimers();
+  jest.useFakeTimers();
 });
 
 afterEach(() => {
-  vi.useRealTimers();
+  jest.useRealTimers();
 });
 
 // Llama la función y adelanta el reloj 1 s para que termine
 async function sinEspera<T>(promesa: Promise<T>) {
-  await vi.advanceTimersByTimeAsync(1000);
+  await jest.advanceTimersByTimeAsync(1000);
   return promesa;
 }
 
@@ -45,9 +45,9 @@ describe('lib/deseos', () => {
   test('guardarDeseo espera 1 segundo (base de datos lenta)', async () => {
     let listo = false;
     void guardarDeseo(mascara).then(() => (listo = true));
-    await vi.advanceTimersByTimeAsync(999);
+    await jest.advanceTimersByTimeAsync(999);
     expect(listo).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
+    await jest.advanceTimersByTimeAsync(1);
     expect(listo).toBe(true);
   });
 

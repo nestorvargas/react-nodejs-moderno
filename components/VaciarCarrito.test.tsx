@@ -1,17 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from '@jest/globals';
 import { VaciarCarrito } from './VaciarCarrito';
 
 describe('VaciarCarrito', () => {
   test('al principio el diálogo está cerrado', () => {
-    render(<VaciarCarrito onVaciar={vi.fn()} />);
+    render(<VaciarCarrito onVaciar={jest.fn()} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   test('abre un diálogo con título y descripción accesibles', async () => {
     const usuario = userEvent.setup();
-    render(<VaciarCarrito onVaciar={vi.fn()} />);
+    render(<VaciarCarrito onVaciar={jest.fn()} />);
 
     await usuario.click(screen.getByRole('button', { name: 'Vaciar carrito' }));
 
@@ -25,7 +25,7 @@ describe('VaciarCarrito', () => {
 
   test('«Cancelar» cierra sin vaciar y devuelve el foco al botón', async () => {
     const usuario = userEvent.setup();
-    const onVaciar = vi.fn();
+    const onVaciar = jest.fn();
     render(<VaciarCarrito onVaciar={onVaciar} />);
 
     const abrir = screen.getByRole('button', { name: 'Vaciar carrito' });
@@ -39,7 +39,7 @@ describe('VaciarCarrito', () => {
 
   test('Esc cierra el diálogo sin vaciar', async () => {
     const usuario = userEvent.setup();
-    const onVaciar = vi.fn();
+    const onVaciar = jest.fn();
     render(<VaciarCarrito onVaciar={onVaciar} />);
 
     await usuario.click(screen.getByRole('button', { name: 'Vaciar carrito' }));
@@ -51,7 +51,7 @@ describe('VaciarCarrito', () => {
 
   test('«Sí, vaciar» llama a onVaciar y cierra', async () => {
     const usuario = userEvent.setup();
-    const onVaciar = vi.fn();
+    const onVaciar = jest.fn();
     render(<VaciarCarrito onVaciar={onVaciar} />);
 
     await usuario.click(screen.getByRole('button', { name: 'Vaciar carrito' }));

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from '@jest/globals';
 import { EsqueletoProductos } from './EsqueletoProductos';
 
 describe('EsqueletoProductos', () => {

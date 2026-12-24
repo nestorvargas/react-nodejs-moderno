@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { NextRequest } from 'next/server';
 import { obtenerProductos } from '@/lib/productos';
 import { crearProducto } from '@/test/ayudas';
@@ -8,14 +8,14 @@ import { GET } from './route';
 // Un Route Handler es una función que recibe un Request y devuelve
 // un Response: se prueba llamándola directo, sin levantar Next.js.
 // lib/productos se simula: no queremos llamar a dummyjson.
-vi.mock('@/lib/productos', () => ({ obtenerProductos: vi.fn() }));
+jest.mock('@/lib/productos', () => ({ obtenerProductos: jest.fn() }));
 
 const mascara = crearProducto({ id: 1, title: 'Essence Mascara', category: 'beauty' });
 const perfume = crearProducto({ id: 2, title: 'Chanel Perfume', category: 'fragrances' });
 const polvo = crearProducto({ id: 3, title: 'Powder Canister', category: 'beauty' });
 
 beforeEach(() => {
-  vi.mocked(obtenerProductos).mockResolvedValue([mascara, perfume, polvo]);
+  jest.mocked(obtenerProductos).mockResolvedValue([mascara, perfume, polvo]);
 });
 
 // NextRequest (y no Request) porque el handler lee req.nextUrl

@@ -1,30 +1,30 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { pedirProductos, pedirTasa } from '@/lib/api';
 import { pedirDeseos } from '@/lib/apiDeseos';
 import { crearProducto, renderConQuery } from '@/test/ayudas';
 import { BuscadorEnVivo } from './BuscadorEnVivo';
 
-vi.mock('@/lib/api', () => ({ pedirProductos: vi.fn(), pedirTasa: vi.fn() }));
-vi.mock('@/lib/apiDeseos', () => ({
-  pedirDeseos: vi.fn(),
-  agregarDeseo: vi.fn(),
+jest.mock('@/lib/api', () => ({ pedirProductos: jest.fn(), pedirTasa: jest.fn() }));
+jest.mock('@/lib/apiDeseos', () => ({
+  pedirDeseos: jest.fn(),
+  agregarDeseo: jest.fn(),
 }));
 
 const mascara = crearProducto({ id: 1, title: 'Essence Mascara' });
 const perfume = crearProducto({ id: 2, title: 'Chanel Perfume' });
 
 beforeEach(() => {
-  vi.mocked(pedirProductos).mockReset();
+  jest.mocked(pedirProductos).mockReset();
   // Un "servidor" falso que filtra por el texto, como /api/productos
-  vi.mocked(pedirProductos).mockImplementation(async (q) =>
+  jest.mocked(pedirProductos).mockImplementation(async (q) =>
     [mascara, perfume].filter((p) =>
       p.title.toLowerCase().includes(q.toLowerCase()),
     ),
   );
-  vi.mocked(pedirTasa).mockResolvedValue({ moneda: 'COP', tasa: 4000, fecha: '' });
-  vi.mocked(pedirDeseos).mockResolvedValue([]);
+  jest.mocked(pedirTasa).mockResolvedValue({ moneda: 'COP', tasa: 4000, fecha: '' });
+  jest.mocked(pedirDeseos).mockResolvedValue([]);
 });
 
 describe('BuscadorEnVivo', () => {
@@ -36,7 +36,7 @@ describe('BuscadorEnVivo', () => {
   });
 
   test('mientras llega la primera respuesta muestra «Cargando...»', () => {
-    vi.mocked(pedirProductos).mockReturnValue(new Promise(() => {}));
+    jest.mocked(pedirProductos).mockReturnValue(new Promise(() => {}));
     renderConQuery(<BuscadorEnVivo />);
     expect(screen.getByText('Cargando...')).toBeInTheDocument();
   });
@@ -74,7 +74,7 @@ describe('BuscadorEnVivo', () => {
 
     // Desde ahora el "servidor" no responde: lo que se vea al
     // borrar el texto solo puede venir de la caché
-    vi.mocked(pedirProductos).mockReturnValue(new Promise(() => {}));
+    jest.mocked(pedirProductos).mockReturnValue(new Promise(() => {}));
     await usuario.clear(campo);
 
     // staleTime es 0: los datos guardados se muestran YA, y a la vez
@@ -86,7 +86,7 @@ describe('BuscadorEnVivo', () => {
   });
 
   test('si la petición falla muestra el error con role="alert"', async () => {
-    vi.mocked(pedirProductos).mockRejectedValue(
+    jest.mocked(pedirProductos).mockRejectedValue(
       new Error('Error al obtener los productos'),
     );
     renderConQuery(<BuscadorEnVivo />);

@@ -10,9 +10,14 @@ next-env.d.ts
 .DS_Store
 *.log
 .env*
+# .env.example sí se sube: no tiene secretos, documenta
+!.env.example
 
 *storybook.log
 storybook-static
+
+# informes de Lighthouse guardados desde el navegador
+*.report.html
 
 # pruebas
 playwright-report/
@@ -21,3 +26,4 @@ coverage/
 
 # Claude Code (agentes y memoria locales)
 .claude/
+.github/copilot-instructions.md

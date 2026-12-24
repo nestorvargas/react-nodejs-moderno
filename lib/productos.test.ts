@@ -1,22 +1,22 @@
-// @vitest-environment node
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { cacheLife, cacheTag } from 'next/cache';
 import { crearProducto, respuestaJson } from '@/test/ayudas';
 import { obtenerProducto, obtenerProductos } from './productos';
 
-vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+jest.mock('next/cache', () => ({ cacheLife: jest.fn(), cacheTag: jest.fn() }));
 
 // dummyjson NO se llama: fetch falso
-const fetchFalso = vi.fn<typeof fetch>();
+const fetchFalso = jest.fn<typeof fetch>();
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', fetchFalso);
+  jest.spyOn(globalThis, 'fetch').mockImplementation(fetchFalso);
 });
 
 afterEach(() => {
   fetchFalso.mockReset();
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
+  jest.restoreAllMocks();
+  jest.clearAllMocks();
 });
 
 const mascara = crearProducto({ id: 1 });

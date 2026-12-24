@@ -1,12 +1,12 @@
 import { act, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { useCarrito } from '@/stores/carrito';
 import { crearProducto } from '@/test/ayudas';
 import { Encabezado } from './Encabezado';
 
 // BotonTema (adentro) usa next-themes: lo simulamos
-vi.mock('next-themes', () => ({
-  useTheme: () => ({ resolvedTheme: 'light', setTheme: vi.fn() }),
+jest.mock('next-themes', () => ({
+  useTheme: () => ({ resolvedTheme: 'light', setTheme: jest.fn() }),
 }));
 
 beforeEach(() => {

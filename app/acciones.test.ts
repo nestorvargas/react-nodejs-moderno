@@ -1,5 +1,5 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { updateTag } from 'next/cache';
 import { agregarSuscriptor } from '@/lib/suscriptores';
 import { suscribir } from './acciones';
@@ -7,11 +7,11 @@ import { suscribir } from './acciones';
 // Fuera de Next.js una Server Action es una función async normal:
 // se llama con (estadoAnterior, FormData) como lo haría el form.
 // Simulamos lo que depende de Next.js y la "base de datos".
-vi.mock('next/cache', () => ({ updateTag: vi.fn() }));
-vi.mock('@/lib/suscriptores', () => ({ agregarSuscriptor: vi.fn() }));
+jest.mock('next/cache', () => ({ updateTag: jest.fn() }));
+jest.mock('@/lib/suscriptores', () => ({ agregarSuscriptor: jest.fn() }));
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  jest.clearAllMocks();
 });
 
 // Un FormData como el que arma el <form> del boletín

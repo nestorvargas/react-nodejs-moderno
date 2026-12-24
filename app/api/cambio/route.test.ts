@@ -1,11 +1,11 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+/** @jest-environment node */
+import { beforeEach, describe, expect, test } from '@jest/globals';
 import { NextRequest } from 'next/server';
 import { obtenerTasas } from '@/lib/cambio';
 import { GET } from './route';
 
 // lib/cambio se simula: no se llama a open.er-api.com
-vi.mock('@/lib/cambio', () => ({ obtenerTasas: vi.fn() }));
+jest.mock('@/lib/cambio', () => ({ obtenerTasas: jest.fn() }));
 
 const tasas = {
   result: 'success' as const,
@@ -14,8 +14,8 @@ const tasas = {
 };
 
 beforeEach(() => {
-  vi.mocked(obtenerTasas).mockReset();
-  vi.mocked(obtenerTasas).mockResolvedValue(tasas);
+  jest.mocked(obtenerTasas).mockReset();
+  jest.mocked(obtenerTasas).mockResolvedValue(tasas);
 });
 
 const pedir = (ruta: string) =>
@@ -61,8 +61,8 @@ describe('GET /api/cambio', () => {
   test('502 si la API externa falla', async () => {
     // El handler hace console.error: lo silenciamos para no
     // ensuciar la salida de las pruebas
-    const consola = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.mocked(obtenerTasas).mockRejectedValue(new Error('sin red'));
+    const consola = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(obtenerTasas).mockRejectedValue(new Error('sin red'));
 
     const res = await pedir('/api/cambio?moneda=COP');
     expect(res.status).toBe(502);

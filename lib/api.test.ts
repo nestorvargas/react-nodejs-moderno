@@ -1,19 +1,19 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { crearProducto, respuestaJson } from '@/test/ayudas';
 import { pedirProductos, pedirTasa } from './api';
 
 // Funciones del navegador: llaman a fetch. En las pruebas NUNCA se
 // llama a la red de verdad: se cambia fetch por una función falsa
-// (vi.fn) y se decide qué responde.
-const fetchFalso = vi.fn<typeof fetch>();
+// (jest.fn) y se decide qué responde.
+const fetchFalso = jest.fn<typeof fetch>();
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', fetchFalso);
+  jest.spyOn(globalThis, 'fetch').mockImplementation(fetchFalso);
 });
 
 afterEach(() => {
   fetchFalso.mockReset();
-  vi.unstubAllGlobals();
+  jest.restoreAllMocks();
 });
 
 describe('pedirProductos', () => {
