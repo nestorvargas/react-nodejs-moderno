@@ -1,0 +1,48 @@
+#!/bin/sh
+# ─────────────────────────────────────────────────────────────
+# .githooks/pre-commit — se ejecuta ANTES de cada git commit
+# ─────────────────────────────────────────────────────────────
+# Clase 7 (seguridad): si algo de esto falla, el commit no se hace.
+#   1. Archivos que nunca deben subirse (.env con secretos, .claude/)
+#   2. pnpm audit: vulnerabilidades conocidas en las dependencias
+#
+# Lo activa `pnpm install` (script "prepare" de package.json), que
+# le dice a git que use esta carpeta: git config core.hooksPath .githooks
+#
+# Para saltarlo a conciencia (por ejemplo, sin internet):
+#   git commit --no-verify
+# La revisión del código (secretos, Zod, CSP…) la hace el agente
+# revisor-seguridad de Claude Code: ver docs/seguridad.md
+# ─────────────────────────────────────────────────────────────
+
+# Los archivos que van en este commit (A: agregados, C: copiados,
+# M: modificados, R: renombrados)
+preparados=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# 1. Archivos prohibidos
+# .env.example sí se sube (documenta las variables, sin secretos)
+prohibidos=$(printf '%s\n' "$preparados" | grep -E '(^|/)\.env' | grep -v '\.env\.example$')
+# .claude/: agentes, memoria y configuración local de Claude Code
+claude=$(printf '%s\n' "$preparados" | grep -E '(^|/)\.claude/')
+
+if [ -n "$prohibidos" ] || [ -n "$claude" ]; then
+  echo "✖ Commit detenido: hay archivos que no deben subirse al repositorio:"
+  printf '%s\n' $prohibidos $claude | sed 's/^/    /'
+  echo "  Sácalos del commit con: git restore --staged <archivo>"
+  exit 1
+fi
+
+# 2. Vulnerabilidades en las dependencias
+# --audit-level=moderate: detiene el commit con vulnerabilidades
+# moderadas, altas o críticas (las "low" solo se muestran)
+echo "Revisando vulnerabilidades de las dependencias (pnpm audit)…"
+if ! pnpm audit --audit-level=moderate; then
+  echo ""
+  echo "✖ Commit detenido: pnpm audit encontró vulnerabilidades (o no pudo"
+  echo "  conectarse para revisarlas). Arréglalas antes de hacer el commit."
+  echo "  Pídele a Claude: «usa el agente revisor-seguridad»."
+  echo "  Para saltar la revisión a conciencia: git commit --no-verify"
+  exit 1
+fi
+
+echo "✔ Sin vulnerabilidades conocidas: sigue el commit."
