@@ -3,6 +3,7 @@
 // hace la petición de verdad, pero nunca sale a internet.
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
+import { crearBuscadorFalso } from '@/mocks/manejadores';
 
 // La tasa que devolvería GET /api/cambio
 export const tasaFalsa = {
@@ -16,4 +17,7 @@ export const tasaFalsa = {
 // página de prueba (jsdom: http://localhost:3000)
 export const servidor = setupServer(
   http.get('/api/cambio', () => HttpResponse.json(tasaFalsa)),
+  // Clase 7: el buscador falso (mocks/manejadores.ts), sin espera
+  // para que las pruebas vayan rápido
+  crearBuscadorFalso({ demora: 0 }),
 );

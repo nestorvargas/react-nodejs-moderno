@@ -63,9 +63,9 @@ function Resultados({ q }: { q: string }) {
         {isFetching && '· Actualizando…'}
       </p>
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data.map((p) => (
+        {data.map((p, i) => (
           <li key={p.id}>
-            <TarjetaProducto producto={p} />
+            <TarjetaProducto producto={p} arriba={i < 3} />
           </li>
         ))}
       </ul>
