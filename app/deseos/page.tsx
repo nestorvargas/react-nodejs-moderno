@@ -1,4 +1,6 @@
+import { LimiteError } from '@/components/LimiteError';
 import { ListaDeseos } from '@/components/ListaDeseos';
+import { TituloPagina } from '@/components/TituloPagina';
 
 export const metadata = { title: 'Deseos · Mi tienda' };
 
@@ -7,8 +9,10 @@ export const metadata = { title: 'Deseos · Mi tienda' };
 export default function PaginaDeseos() {
   return (
     <>
-      <h2>Tu lista de deseos</h2>
-      <ListaDeseos />
+      <TituloPagina>Tu lista de deseos</TituloPagina>
+      <LimiteError seccion="tu lista de deseos">
+        <ListaDeseos />
+      </LimiteError>
     </>
   );
 }
