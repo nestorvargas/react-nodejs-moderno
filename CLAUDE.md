@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Contexto
 
-Tienda de ejemplo de un curso (estado al final de la clase 6: estilos, interfaz y accesibilidad). Consume la API pública de dummyjson. Todo está en español: nombres de archivos, componentes, funciones, variables y comentarios. Los comentarios son didácticos (explican el porqué a estudiantes); al editar, mantener ese estilo y ese idioma.
+Tienda de ejemplo de un curso (estado al final de la clase 7: calidad, rendimiento, seguridad y despliegue). Consume la API pública de dummyjson. Todo está en español: nombres de archivos, componentes, funciones, variables y comentarios. Los comentarios son didácticos (explican el porqué a estudiantes); al editar, mantener ese estilo y ese idioma.
 
 Next.js 16.5 con APIs que pueden no coincidir con lo que conoces (ver AGENTS.md): por ejemplo `proxy.ts` en lugar de `middleware.ts`, `'use cache'` + `cacheLife`/`cacheTag`/`updateTag`, `LayoutProps<'/'>` global. Consultar `node_modules/next/dist/docs/` antes de usar una API.
 
@@ -16,12 +16,14 @@ Gestor de paquetes: **pnpm**.
 
 - `pnpm dev` — servidor de desarrollo (http://localhost:3000)
 - `pnpm build` — revisa tipos y compila (no hay un `tsc` aparte)
+- `pnpm next analyze` — analizador de bundles de Turbopack (con `--output` lo guarda en `.next/diagnostics/analyze`); ver `docs/rendimiento.md`
+- `pnpm seguridad` — `pnpm audit --audit-level=moderate`. El hook `.githooks/pre-commit` lo corre en cada commit (lo activa el script `prepare` al instalar, si hay repositorio git) y además bloquea `.env*` (salvo `.env.example`) y `.claude/`. Ver `docs/seguridad.md`
 - `pnpm lint` — ESLint (reglas de Next.js core-web-vitals + TypeScript + Storybook)
 - `pnpm storybook` — Storybook en http://localhost:6006; `pnpm build-storybook` genera `storybook-static/`
 - `pnpm css` / `pnpm css:watch` — compila `estilos/promo.scss` → `public/promo.css` con el CLI de Sass (solo para la página estática `public/promo.html`, que no pasa por Next.js)
 - `pnpm dlx tsx normalizar.ts` — ejemplo suelto de normalización; no forma parte de la app
 
-Pruebas: `pnpm test` (Vitest + Testing Library, en modo watch) y `pnpm test:run` (una vez). Cada archivo `*.test.ts(x)` vive junto a lo que prueba; las ayudas comunes están en `test/ayudas.tsx`. La revisión de accesibilidad se hace en Storybook: `.storybook/preview.tsx` usa `a11y: { test: 'error' }`, así que una historia con problemas de axe queda en rojo.
+Pruebas: `pnpm test` (Jest + Testing Library, en modo watch), `pnpm test:run` (una vez) y `pnpm test:cobertura` (con cobertura en `coverage/`). Cada archivo `*.test.ts(x)` vive junto a lo que prueba; las ayudas comunes están en `test/ayudas.tsx`. `jest.config.mjs` usa `next/jest` (compila con el SWC de Next.js y simula los `.module.scss`), deja compilar los paquetes solo-ESM de MSW (`transformIgnorePatterns`) y usa el entorno propio `test/entorno-jsdom.mjs` (jsdom + `fetch`/`Response`/`setImmediate` de Node, conservando el `FormData` de jsdom que usa React al enviar formularios); las pruebas de servidor empiezan con `/** @jest-environment node */`. Se usa el `jest` global (declarado en `test/jest-global.d.ts`), no el importado de `@jest/globals`: el compilador de Next.js solo sube los `jest.mock(...)` arriba de los import con el global. `jest.setup.ts` enciende la API falsa de MSW (`test/servidor.ts`) con `onUnhandledFrame: 'error'`: una petición sin manejador hace fallar la prueba (MSW 3 renombró `onUnhandledRequest` a `onUnhandledFrame`). E2E: `pnpm test:e2e` (Playwright, pruebas en `e2e/`; `webServer` hace `pnpm build && pnpm start` en el puerto 3000; la primera vez `pnpm exec playwright install chromium`). CI en `.github/workflows/ci.yml`. La revisión de accesibilidad se hace en Storybook: `.storybook/preview.tsx` usa `a11y: { test: 'error' }`, así que una historia con problemas de axe queda en rojo.
 
 ## Arquitectura
 
@@ -51,3 +53,11 @@ Pruebas: `pnpm test` (Vitest + Testing Library, en modo watch) y `pnpm test:run`
 **Storybook** (`@storybook/nextjs-vite`, CSF Factories): solo carga `components/**/*.stories.tsx` y las historias usan `preview.meta(...)` / `meta.story(...)`. La carpeta `stories/` es el ejemplo generado por Storybook y no se carga.
 
 `proxy.ts` redirige `/catalogo/*` a `/productos`.
+
+**Seguridad y errores (clase 7)**: `next.config.ts` envía una CSP sin nonce (con `'unsafe-eval'` solo en desarrollo), `X-Content-Type-Options` y `Referrer-Policy`. Error boundaries (props `error: unknown` y `retry`): `app/global-error.tsx` (layout raíz), `app/error.tsx` (cualquier página), `app/productos/error.tsx` y `components/LimiteError.tsx` (con `catchError` de `next/error`, alrededor de `ResumenCarrito`, `BuscadorEnVivo` y `ListaDeseos`); todos usan `components/MensajeError.tsx`. `app/not-found.tsx` es la 404. Ver `docs/manejo-de-errores.md`. `lib/productos.ts` lee la variable privada `API_PRODUCTOS_URL` (ver `.env.example`). `components/WebVitals.tsx` registra las Core Web Vitals en la consola.
+
+**API falsa del buscador**: `mocks/` tiene manejadores de MSW que imitan `/api/productos` (filtran con `filtrarProductos`), `/api/cambio` y `/api/deseos`. Los usan `test/servidor.ts` (Jest), `components/BuscadorEnVivo.stories.tsx` (Storybook, con `public/mockServiceWorker.js`, generado por `pnpm exec msw init public`) y `/buscar` en `pnpm dev` con `NEXT_PUBLIC_API_FALSA=1` (`components/ApiFalsa.tsx`). Guía de uso en `docs/api-falsa-buscador.md`.
+
+## Antes de un commit
+
+Cuando el usuario pida un commit, antes de hacerlo usar el agente `revisor-seguridad` (`.claude/agents/revisor-seguridad.md`) y mostrarle el veredicto. Si dice «No hacer el commit todavía», no hacerlo y explicar por qué.
