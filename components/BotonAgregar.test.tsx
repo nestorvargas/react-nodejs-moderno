@@ -32,6 +32,24 @@ describe('BotonAgregar', () => {
     expect(useCarrito.getState().lineas).toEqual([{ producto, cantidad: 2 }]);
   });
 
+  test('con todo el stock en el carrito dice «Sin más stock» y no agrega', async () => {
+    const usuario = userEvent.setup();
+    const producto = crearProducto({ title: 'Mascara', stock: 1 });
+    render(<BotonAgregar producto={producto} />);
+
+    const boton = screen.getByRole('button', { name: /agregar/i });
+    await usuario.click(boton);
+
+    // Es el mismo botón: aria-disabled (no disabled) para que
+    // conserve el foco; el lector oye «Sin más stock de Mascara»
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    expect(boton).toHaveAccessibleName(/^sin más stock\s*de mascara$/i);
+    expect(boton).toHaveFocus();
+
+    await usuario.click(boton);
+    expect(useCarrito.getState().lineas).toEqual([{ producto, cantidad: 1 }]);
+  });
+
   test('sin stock queda desactivado y no agrega nada', async () => {
     const usuario = userEvent.setup();
     render(<BotonAgregar producto={crearProducto({ stock: 0 })} />);

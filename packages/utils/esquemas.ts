@@ -38,3 +38,19 @@ export type Producto = z.infer<typeof ProductoSchema>;
 
 /** Respuesta ya validada de la API de productos. */
 export type RespuestaProductos = z.infer<typeof RespuestaProductosSchema>;
+
+/**
+ * Esquema de una línea del carrito: un producto y cuántas unidades lleva.
+ *
+ * El carrito se guarda en `localStorage`, que el usuario (o una versión
+ * vieja de la tienda) puede haber dejado con cualquier cosa: por eso lo
+ * que se lee de ahí también se valida, igual que una respuesta de API.
+ * - `cantidad`: entero mayor que 0 (una línea con 0 unidades no existe).
+ */
+export const LineaSchema = z.object({
+  producto: ProductoSchema,
+  cantidad: z.number().int().positive(),
+});
+
+/** Línea del carrito ya validada; el tipo se deriva del esquema. */
+export type Linea = z.infer<typeof LineaSchema>;

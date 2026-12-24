@@ -11,6 +11,9 @@
 //   - El carrito solo vive en el navegador: estado del CLIENTE.
 //     Lo usan BotonAgregar, Encabezado y ResumenCarrito.
 //
+// Clase 7: agregar respeta el stock, restar quita de a una
+// unidad y lo que se lee de localStorage se valida con Zod.
+//
 // ¿Por qué Zustand y no Context (como en la clase 4)?
 //   - Con Context, cuando cambia el valor se vuelven a pintar
 //     TODOS los componentes que lo leen.
@@ -28,17 +31,21 @@ import { create } from 'zustand';
 // persist es un "middleware": una capa que envuelve el store y le
 // agrega una habilidad (guardarse en localStorage) sin cambiarlo.
 import { persist } from 'zustand/middleware';
+import { lineasValidas, type Linea } from '@/packages/utils';
 import type { Producto } from '@/types';
 
 // Una línea del carrito: el producto y cuántas unidades lleva.
 // Ejemplo: { producto: { id: 1, title: 'Mascara', … }, cantidad: 2 }
-export type Linea = { producto: Producto; cantidad: number };
+// Clase 7: el tipo sale de LineaSchema (packages/utils/esquemas.ts)
+// con z.infer; se reexporta para no cambiar los import de siempre.
+export type { Linea };
 
 // La forma del store: el ESTADO (lineas) y las ACCIONES que lo
-// cambian (agregar, quitar, vaciar). En Zustand van juntos.
+// cambian (agregar, restar, quitar, vaciar). En Zustand van juntos.
 type Carrito = {
   lineas: Linea[];
   agregar: (producto: Producto) => void;
+  restar: (id: number) => void;
   quitar: (id: number) => void;
   vaciar: () => void;
 };
@@ -62,6 +69,8 @@ export const useCarrito = create<Carrito>()(
       // agregar(producto)
       //   - Si el producto no estaba: nueva línea con cantidad 1
       //   - Si ya estaba: solo suma 1 a su cantidad
+      //   - Si ya llegó al stock, no hace nada (no se puede
+      //     comprar lo que la tienda no tiene)
       // Ejemplo: agregar(mascara) dos veces →
       //   [{ producto: mascara, cantidad: 2 }]
       agregar: (producto) =>
@@ -70,6 +79,9 @@ export const useCarrito = create<Carrito>()(
           const linea = s.lineas.find(
             (l) => l.producto.id === producto.id,
           );
+          // Tope de stock: devolver el MISMO estado (s) le dice a
+          // Zustand que nada cambió, así nadie se vuelve a pintar
+          if ((linea?.cantidad ?? 0) >= producto.stock) return s;
           if (!linea) {
             // [...s.lineas, nueva]: copia la lista y agrega al final
             return {
@@ -86,6 +98,18 @@ export const useCarrito = create<Carrito>()(
             ),
           };
         }),
+
+      // restar(id): quita UNA unidad. Si era la última, la línea
+      // se va (una línea con 0 unidades no tiene sentido).
+      restar: (id) =>
+        set((s) => ({
+          lineas: s.lineas.flatMap((l) => {
+            if (l.producto.id !== id) return [l];
+            return l.cantidad > 1
+              ? [{ ...l, cantidad: l.cantidad - 1 }]
+              : [];
+          }),
+        })),
 
       // quitar(id): quita la línea completa de ese producto.
       // filter devuelve una lista nueva con todas menos esa.
@@ -113,6 +137,19 @@ export const useCarrito = create<Carrito>()(
       // useCarrito.persist.rehydrate() en un useEffect, cuando ya
       // estamos en el navegador.
       skipHydration: true,
+
+      // merge: cómo se junta lo guardado con el estado inicial al
+      // rehidratar. Por defecto se copia tal cual, sin revisar.
+      // Pero localStorage lo puede editar cualquiera (o una versión
+      // vieja de la tienda): un dato roto haría fallar la página o
+      // mostraría «Total: $NaN». lineasValidas lo valida con Zod,
+      // descarta las líneas inválidas y aplica el tope de stock.
+      merge: (guardado, actual) => ({
+        ...actual,
+        lineas: lineasValidas(
+          (guardado as { lineas?: unknown } | undefined)?.lineas,
+        ),
+      }),
     },
   ),
 );
