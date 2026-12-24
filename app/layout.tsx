@@ -3,6 +3,7 @@ import { Geist } from 'next/font/google';
 import { Encabezado } from '@/components/Encabezado';
 import { Menu } from '@/components/Menu';
 import { Pagina } from '@/components/Pagina';
+import { WebVitals } from '@/components/WebVitals';
 import { cn } from '@/lib/utils';
 import { Providers } from './providers';
 import './globals.css';
@@ -30,6 +31,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
+        {/* Clase 7: reporta LCP, INP y CLS en la consola */}
+        <WebVitals />
         <Providers>
           {/* Saltar al contenido: el primer Tab llega aquí. sr-only
               lo esconde hasta que recibe el foco (focus:not-sr-only) */}

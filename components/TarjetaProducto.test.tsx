@@ -74,4 +74,26 @@ describe('TarjetaProducto', () => {
       await screen.findByRole('button', { name: /a deseos\s*:\s*mascara/i }),
     ).toBeInTheDocument();
   });
+
+  // Clase 7: rendimiento. La primera fila (arriba) carga su foto sin
+  // esperar al scroll y con prioridad alta; las demás, en diferido
+  test('arriba: foto eager y prioridad alta; si no, lazy', () => {
+    renderConQuery(
+      <>
+        <TarjetaProducto
+          producto={crearProducto({ id: 1, title: 'Arriba' })}
+          arriba
+        />
+        <TarjetaProducto
+          producto={crearProducto({ id: 2, title: 'Abajo' })}
+        />
+      </>,
+    );
+    const arriba = screen.getByRole('img', { name: 'Arriba' });
+    expect(arriba).toHaveAttribute('loading', 'eager');
+    expect(arriba).toHaveAttribute('fetchpriority', 'high');
+    expect(
+      screen.getByRole('img', { name: 'Abajo' }),
+    ).toHaveAttribute('loading', 'lazy');
+  });
 });

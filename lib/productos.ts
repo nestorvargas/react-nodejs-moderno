@@ -6,7 +6,12 @@ import {
   RespuestaProductosSchema,
 } from '@/packages/utils';
 
-const URL_API = 'https://dummyjson.com/products';
+// Clase 7: la URL sale de una variable de entorno PRIVADA
+// (sin NEXT_PUBLIC_): solo existe en el servidor. Si no está
+// definida, se usa dummyjson. Ver .env.example
+const URL_API =
+  process.env.API_PRODUCTOS_URL ??
+  'https://dummyjson.com/products';
 
 // Corre en el servidor: el navegador nunca ve este código
 export async function obtenerProductos(): Promise<Producto[]> {

@@ -8,17 +8,19 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { esGranOferta } from '@/packages/utils';
 import type { Producto } from '@/types';
 import { BotonAgregar } from './BotonAgregar';
 import { BotonDeseo } from './BotonDeseo';
 import { EtiquetaOferta } from './EtiquetaOferta';
 import { PrecioCop } from './PrecioCop';
 
-type Props = { producto: Producto };
+// arriba (clase 7): la tarjeta se ve sin hacer scroll
+type Props = { producto: Producto; arriba?: boolean };
 
 // La tarjeta de un producto, armada con Card de shadcn/ui.
 // Sigue sin 'use client': los Client Components van adentro.
-export function TarjetaProducto({ producto }: Props) {
+export function TarjetaProducto({ producto, arriba }: Props) {
   const agotado = producto.stock === 0;
   return (
     // transition + hover: sombra suave al pasar el mouse.
@@ -31,6 +33,10 @@ export function TarjetaProducto({ producto }: Props) {
           alt={producto.title}
           width={160}
           height={160}
+          // Clase 7: las fotos de arriba no esperan al scroll y
+          // se piden primero (las demás cargan en diferido: lazy)
+          loading={arriba ? 'eager' : 'lazy'}
+          fetchPriority={arriba ? 'high' : 'auto'}
           className="aspect-square w-full object-contain"
         />
         <CardTitle>
@@ -49,7 +55,7 @@ export function TarjetaProducto({ producto }: Props) {
         ) : (
           <p>Disponibles: {producto.stock}</p>
         )}
-        {producto.discountPercentage > 10 && (
+        {esGranOferta(producto.discountPercentage) && (
           <EtiquetaOferta
             porcentaje={producto.discountPercentage}
           />

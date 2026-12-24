@@ -7,6 +7,8 @@
 import type { Producto } from "./esquemas.ts";
 
 export * from "./esquemas.ts";
+// Clase 7: funciones de precios (con sus pruebas en precios.test.ts)
+export * from "./precios.ts";
 
 /** Valor del filtro de categoría que significa «todas las categorías». */
 export const TODAS = "todas";

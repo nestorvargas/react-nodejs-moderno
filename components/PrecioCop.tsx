@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { pedirTasa } from '@/lib/api';
+import { formatearCop } from '@/packages/utils';
 
 // El precio en pesos colombianos, debajo del precio en dólares.
 // Todas las tarjetas usan la misma queryKey: TanStack Query hace
@@ -17,11 +18,9 @@ export function PrecioCop({ usd }: { usd: number }) {
   // ya está en la tarjeta)
   if (!data) return null;
 
-  const pesos = Math.round(usd * data.tasa);
-
   return (
     <p className="text-sm opacity-75">
-      Precio Colombia ≈ ${pesos.toLocaleString('es-CO')} COP
+      Precio Colombia ≈ ${formatearCop(usd, data.tasa)} COP
     </p>
   );
 }
