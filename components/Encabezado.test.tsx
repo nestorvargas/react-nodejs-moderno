@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test } from '@jest/globals';
 import { useCarrito } from '@/stores/carrito';
 import { crearProducto } from '@/test/ayudas';
@@ -48,6 +48,37 @@ describe('Encabezado', () => {
 
     act(() => useCarrito.getState().agregar(crearProducto()));
     expect(document.title).toBe('Mi tienda (1)');
+  });
+
+  test('el título también es el enlace al inicio', () => {
+    render(<Encabezado nombre="Mi tienda" />);
+    const titulo = screen.getByRole('heading', { level: 1 });
+    // El ícono del logo es decorativo: el nombre del enlace es solo
+    // el texto
+    expect(
+      within(titulo).getByRole('link', { name: 'Mi tienda' }),
+    ).toHaveAttribute('href', '/');
+  });
+
+  test('el carrito es un enlace a /carrito que dice cuántos productos hay', () => {
+    useCarrito.setState({
+      lineas: [{ producto: crearProducto({ id: 1 }), cantidad: 2 }],
+    });
+    render(<Encabezado nombre="Mi tienda" />);
+    expect(
+      screen.getByRole('link', {
+        name: 'Ver el carrito. Productos en el carrito: 2',
+      }),
+    ).toHaveAttribute('href', '/carrito');
+  });
+
+  test('la zona role="status" es la misma después de agregar', () => {
+    // Un lector de pantalla solo anuncia cambios en una zona que
+    // ya existía: si React la cambiara por otra, no diría nada
+    render(<Encabezado nombre="Mi tienda" />);
+    const antes = screen.getByRole('status');
+    act(() => useCarrito.getState().agregar(crearProducto()));
+    expect(screen.getByRole('status')).toBe(antes);
   });
 
   test('incluye el botón del tema', () => {

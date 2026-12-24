@@ -22,6 +22,19 @@
   /* --animate-aparecer crea la clase animate-aparecer
      (la usa TarjetaProducto con motion-safe:) */
   --animate-aparecer: aparecer 300ms ease-out;
+  /* --animate-rebote crea la clase animate-rebote: la burbuja
+     del carrito crece un poco y vuelve (la usa Encabezado) */
+  --animate-rebote: rebote 300ms ease-out;
+
+  @keyframes rebote {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.25);
+    }
+  }
 
   @keyframes aparecer {
     from {

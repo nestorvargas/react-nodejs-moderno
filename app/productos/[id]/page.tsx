@@ -7,6 +7,7 @@ import {
   obtenerProducto,
   obtenerProductos,
 } from '@/lib/productos';
+import { TituloPagina } from '@/components/TituloPagina';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -39,8 +40,11 @@ async function Detalle({ params }: Props) {
         alt={producto.title}
         width={240}
         height={240}
+        // Clase 7: es la imagen principal (el LCP): sin esperar
+        loading="eager"
+        fetchPriority="high"
       />
-      <h2>{producto.title}</h2>
+      <TituloPagina className="mb-0">{producto.title}</TituloPagina>
       <p>{producto.description}</p>
       <p className="font-semibold">${producto.price}</p>
       <BotonAgregar producto={producto} />

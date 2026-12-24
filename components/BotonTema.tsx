@@ -13,6 +13,8 @@ export function BotonTema() {
     <Button
       variant="outline"
       size="icon"
+      // Redondo y de 40 px, como las píldoras del encabezado
+      className="size-10 rounded-full"
       aria-label="Cambiar entre tema claro y oscuro"
       onClick={() => setTheme(oscuro ? 'light' : 'dark')}
     >
